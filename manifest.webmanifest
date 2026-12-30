@@ -1,2 +1,2 @@
-{"id":"./","name":"Carriera in Conservatorio","short_name":"Carriera","description":"Esami, studio e media per studenti di conservatorio","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#6f0b28","theme_color":"#6f0b28",
+{"id":"./","name":"Carriera in Conservatorio","short_name":"Carriera","description":"Esami, studio e media per studenti di conservatorio","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#3d3431","theme_color":"#3d3431",
 "icons":[{"src":"icona-192.png","sizes":"192x192","type":"image/png"},{"src":"icona-512.png","sizes":"512x512","type":"image/png"},{"src":"icona-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

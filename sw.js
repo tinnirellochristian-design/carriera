@@ -1,5 +1,5 @@
 /* Prima la rete, così gli aggiornamenti arrivano subito; senza rete usa la copia salvata */
-const C='carriera-v3',FILES=['./','manifest.webmanifest','icona-192.png','icona-512.png','icona-180.png','sipario.jpg'];
+const C='carriera-v6',FILES=['./','manifest.webmanifest','icona-192.png','icona-512.png','icona-180.png','sipario.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('carriera-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

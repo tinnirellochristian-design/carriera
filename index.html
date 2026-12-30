@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Carriera in Conservatorio</title>
-<meta name="claude:search" content="App in italiano per studenti di conservatorio (Palermo): piano degli esami, programma di ogni esame, studio settimanale con timer, media ponderata e CFA. Lo studente aggiunge esami, registra voti e pianifica lo studio. Pensata per il telefono: testata a sipario di velluto rosso, note dorate su un pentagramma per voti e programma, tema chiaro o scuro. Libretto universitario, exam tracker, study planner.">
+<meta name="claude:search" content="App in italiano per studenti di conservatorio (Palermo): piano degli esami, programma di ogni esame, studio settimanale con timer, media ponderata e CFA. Lo studente aggiunge esami, registra voti e pianifica lo studio. Pensata per il telefono: testata scura a onde, ventagli o sipario di velluto, note dorate su un pentagramma per voti e programma, tema chiaro o scuro. Libretto universitario, exam tracker, study planner.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-180.png">
-<meta name="theme-color" content="#6f0b28">
+<meta name="theme-color" content="#3d3431">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carriera">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})})</script>
-<link rel="preload" as="image" href="sipario.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap">
 <style>
 /* ---------- Token: il tema è risolto dallo script in data-tema ---------- */
@@ -37,12 +36,15 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .stage{--acc:#f3d594;--mute:#f6dbe2;--fill:#ffffff24;--line:#ffffff2e;--btn:#f3d594;--staff:#ffffff59;--note:#f3d594;--hole:#6f0b28;color:#fff;
 padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,calc((100% - 960px)/2)) 58px;
 background:linear-gradient(#1a020922,#1a020900 30%,#1a0209a6),url(sipario.jpg) var(--px,50%) 0/max(100%,1600px) auto no-repeat,#3a0615}
+[data-sfondo=neutro] .stage{--mute:#e9dfd3;--hole:#2b2725;background:radial-gradient(110% 80% at 50% 0,#fff1dc1f,#0000 70%),linear-gradient(#14110f66,#14110f8c 55%,#14110fd9),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'><defs><radialGradient id='g'><stop offset='.3' stop-color='%23272321'/><stop offset='1' stop-color='%233d3733'/></radialGradient><g id='f' fill='none' stroke='%23d8c3a5'><circle r='32' fill='url(%23g)' stroke-opacity='.42' stroke-width='.9'/><circle r='25' stroke-opacity='.24' stroke-width='.7'/><circle r='18' stroke-opacity='.17' stroke-width='.7'/><circle r='11' stroke-opacity='.12' stroke-width='.7'/></g></defs><use href='%23f' x='0' y='0'/><use href='%23f' x='64' y='0'/><use href='%23f' x='-32' y='16'/><use href='%23f' x='32' y='16'/><use href='%23f' x='96' y='16'/><use href='%23f' x='0' y='32'/><use href='%23f' x='64' y='32'/><use href='%23f' x='-32' y='48'/><use href='%23f' x='32' y='48'/><use href='%23f' x='96' y='48'/><use href='%23f' x='0' y='64'/><use href='%23f' x='64' y='64'/><use href='%23f' x='-32' y='80'/><use href='%23f' x='32' y='80'/><use href='%23f' x='96' y='80'/></svg>") 50% 0/64px 32px,#2b2725}
+[data-sfondo=onde] .stage{--mute:#eadfd8;--hole:#352d2b;background:radial-gradient(110% 80% at 50% 0,#ffe9d62b,#0000 70%),linear-gradient(#1a151400,#1a151466 55%,#1a1514cc),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='160' viewBox='0 0 240 160'><g fill='none' stroke='%23e2c9b0' stroke-width='1'><path d='M0 -16.3C10 -14.9 20 -13.4 30 -12.3C40 -11.3 50 -10.6 60 -10.5C70 -10.5 80 -11 90 -11.9C100 -12.9 110 -14.3 120 -15.7C130 -17.1 140 -18.6 150 -19.7C160 -20.7 170 -21.4 180 -21.5C190 -21.5 200 -21 210 -20.1C220 -19.1 230 -17.7 240 -16.3' stroke-opacity='0.23'/><path d='M0 -4.4C10 -2.7 20 -1.5 30 -1.1C40 -0.6 50 -0.9 60 -1.9C70 -2.8 80 -4.4 90 -6.2C100 -8 110 -10 120 -11.6C130 -13.3 140 -14.5 150 -14.9C160 -15.4 170 -15.1 180 -14.1C190 -13.2 200 -11.6 210 -9.8C220 -8 230 -6 240 -4.4' stroke-opacity='0.33'/><path d='M0 7.9C10 9 20 9.3 30 8.6C40 8 50 6.4 60 4.3C70 2.2 80 -0.3 90 -2.6C100 -4.8 110 -6.8 120 -7.9C130 -9 140 -9.3 150 -8.6C160 -8 170 -6.4 180 -4.3C190 -2.2 200 0.3 210 2.6C220 4.8 230 6.8 240 7.9' stroke-opacity='0.41'/><path d='M0 18.8C10 19 20 18 30 16.2C40 14.3 50 11.6 60 8.7C70 5.9 80 3 90 0.8C100 -1.3 110 -2.6 120 -2.8C130 -3 140 -2 150 -0.2C160 1.7 170 4.4 180 7.3C190 10.1 200 13 210 15.2C220 17.3 230 18.6 240 18.8' stroke-opacity='0.44'/><path d='M0 28.2C10 27.5 20 25.5 30 22.7C40 20 50 16.5 60 13.3C70 10.1 80 7.2 90 5.4C100 3.7 110 3.1 120 3.8C130 4.5 140 6.5 150 9.3C160 12 170 15.5 180 18.7C190 21.9 200 24.8 210 26.6C220 28.3 230 28.9 240 28.2' stroke-opacity='0.4'/><path d='M0 37.1C10 35.9 20 33.4 30 30.1C40 26.9 50 23 60 19.5C70 16.1 80 13.2 90 11.6C100 10 110 9.7 120 10.9C130 12.1 140 14.6 150 17.9C160 21.1 170 25 180 28.5C190 31.9 200 34.8 210 36.4C220 38 230 38.3 240 37.1' stroke-opacity='0.31'/><path d='M0 46.2C10 45.3 20 42.8 30 39.5C40 36.2 50 32.1 60 28.3C70 24.6 80 21.3 90 19.3C100 17.4 110 16.8 120 17.8C130 18.7 140 21.2 150 24.5C160 27.8 170 31.9 180 35.7C190 39.4 200 42.7 210 44.7C220 46.6 230 47.2 240 46.2' stroke-opacity='0.21'/><path d='M0 55C10 55 20 53.4 30 50.6C40 47.9 50 44 60 40C70 36.1 80 32.2 90 29.4C100 26.6 110 25 120 25C130 25 140 26.6 150 29.4C160 32.1 170 36 180 40C190 43.9 200 47.8 210 50.6C220 53.4 230 55 240 55' stroke-opacity='0.13'/><path d='M0 61.5C10 63 20 63.1 30 61.7C40 60.3 50 57.4 60 53.9C70 50.3 80 46.2 90 42.6C100 39 110 36.1 120 34.5C130 33 140 32.9 150 34.3C160 35.7 170 38.6 180 42.1C190 45.7 200 49.8 210 53.4C220 57 230 59.9 240 61.5' stroke-opacity='0.1'/><path d='M0 64.3C10 67.2 20 69.2 30 69.7C40 70.2 50 69.3 60 67.1C70 65 80 61.6 90 58C100 54.4 110 50.7 120 47.7C130 44.8 140 42.8 150 42.3C160 41.8 170 42.7 180 44.9C190 47 200 50.4 210 54C220 57.6 230 61.3 240 64.3' stroke-opacity='0.14'/><path d='M0 64.7C10 67.9 20 71.1 30 73.3C40 75.5 50 76.7 60 76.5C70 76.3 80 74.8 90 72.4C100 69.9 110 66.6 120 63.3C130 60.1 140 56.9 150 54.7C160 52.5 170 51.3 180 51.5C190 51.7 200 53.2 210 55.6C220 58.1 230 61.4 240 64.7' stroke-opacity='0.23'/><path d='M0 66.5C10 68.9 20 71.9 30 74.7C40 77.4 50 79.9 60 81.3C70 82.8 80 83.2 90 82.5C100 81.8 110 80 120 77.5C130 75.1 140 72.1 150 69.3C160 66.6 170 64.1 180 62.7C190 61.2 200 60.8 210 61.5C220 62.2 230 64 240 66.5' stroke-opacity='0.33'/><path d='M0 72.1C10 73.2 20 75.2 30 77.4C40 79.7 50 82.2 60 84.3C70 86.4 80 88 90 88.6C100 89.3 110 89 120 87.9C130 86.8 140 84.8 150 82.6C160 80.3 170 77.8 180 75.7C190 73.6 200 72 210 71.4C220 70.7 230 71 240 72.1' stroke-opacity='0.41'/><path d='M0 80.9C10 81 20 81.9 30 83.3C40 84.7 50 86.6 60 88.5C70 90.3 80 92.1 90 93.4C100 94.6 110 95.3 120 95.1C130 95 140 94.1 150 92.7C160 91.3 170 89.4 180 87.5C190 85.7 200 83.9 210 82.6C220 81.4 230 80.7 240 80.9' stroke-opacity='0.44'/><path d='M0 90.7C10 90.3 20 90.6 30 91.4C40 92.2 50 93.4 60 94.8C70 96.2 80 97.7 90 98.9C100 100.1 110 101 120 101.3C130 101.7 140 101.4 150 100.6C160 99.8 170 98.6 180 97.2C190 95.8 200 94.3 210 93.1C220 91.9 230 91 240 90.7' stroke-opacity='0.4'/><path d='M0 100.1C10 99.7 20 99.8 30 100.3C40 100.8 50 101.6 60 102.7C70 103.7 80 104.9 90 105.8C100 106.8 110 107.6 120 107.9C130 108.3 140 108.2 150 107.7C160 107.2 170 106.4 180 105.3C190 104.3 200 103.1 210 102.2C220 101.2 230 100.4 240 100.1' stroke-opacity='0.31'/><path d='M0 108.8C10 108.6 20 108.7 30 109.2C40 109.6 50 110.3 60 111.2C70 112 80 112.9 90 113.7C100 114.4 110 115 120 115.2C130 115.4 140 115.3 150 114.8C160 114.4 170 113.7 180 112.8C190 112 200 111.1 210 110.3C220 109.6 230 109 240 108.8' stroke-opacity='0.21'/><path d='M0 117C10 117 20 117.3 30 117.9C40 118.4 50 119.2 60 120C70 120.8 80 121.6 90 122.1C100 122.7 110 123 120 123C130 123 140 122.7 150 122.1C160 121.6 170 120.8 180 120C190 119.2 200 118.4 210 117.9C220 117.3 230 117 240 117' stroke-opacity='0.13'/><path d='M0 125C10 125.3 20 126 30 126.8C40 127.6 50 128.5 60 129.3C70 130.1 80 130.8 90 131.1C100 131.4 110 131.4 120 131C130 130.7 140 130 150 129.2C160 128.4 170 127.5 180 126.7C190 125.9 200 125.2 210 124.9C220 124.6 230 124.6 240 125' stroke-opacity='0.1'/><path d='M0 133.5C10 134.4 20 135.5 30 136.6C40 137.7 50 138.7 60 139.3C70 140 80 140.3 90 140.1C100 139.9 110 139.3 120 138.5C130 137.6 140 136.5 150 135.4C160 134.3 170 133.3 180 132.7C190 132 200 131.7 210 131.9C220 132.1 230 132.7 240 133.5' stroke-opacity='0.14'/><path d='M0 143.7C10 145.1 20 146.6 30 147.7C40 148.7 50 149.4 60 149.5C70 149.5 80 149 90 148.1C100 147.1 110 145.7 120 144.3C130 142.9 140 141.4 150 140.3C160 139.3 170 138.6 180 138.5C190 138.5 200 139 210 139.9C220 140.9 230 142.3 240 143.7' stroke-opacity='0.23'/><path d='M0 155.6C10 157.3 20 158.5 30 158.9C40 159.4 50 159.1 60 158.1C70 157.2 80 155.6 90 153.8C100 152 110 150 120 148.4C130 146.7 140 145.5 150 145.1C160 144.6 170 144.9 180 145.9C190 146.8 200 148.4 210 150.2C220 152 230 154 240 155.6' stroke-opacity='0.33'/><path d='M0 167.9C10 169 20 169.3 30 168.6C40 168 50 166.4 60 164.3C70 162.2 80 159.7 90 157.4C100 155.2 110 153.2 120 152.1C130 151 140 150.7 150 151.4C160 152 170 153.6 180 155.7C190 157.8 200 160.3 210 162.6C220 164.8 230 166.8 240 167.9' stroke-opacity='0.41'/><path d='M0 178.8C10 179 20 178 30 176.2C40 174.3 50 171.6 60 168.7C70 165.9 80 163 90 160.8C100 158.7 110 157.4 120 157.2C130 157 140 158 150 159.8C160 161.7 170 164.4 180 167.3C190 170.1 200 173 210 175.2C220 177.3 230 178.6 240 178.8' stroke-opacity='0.44'/></g></svg>") 50% 0/240px 160px,#3d3431}
 [data-view=esami]{--px:18%}[data-view=studio]{--px:82%}[data-view=carriera]{--px:34%}
 .sheetup{position:relative;margin-top:-30px;border-radius:30px 30px 0 0;background:var(--bg);padding:24px max(16px,calc((100% - 960px)/2)) calc(180px + env(safe-area-inset-bottom,0px))}
 main{outline:0}
 header.top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
 header.top>div:first-child{flex:1}
-header.top p{font-size:15px}
+header.top p{font-size:15px;margin-top:7px}
+.day{display:block;font-size:20px;line-height:1.3;letter-spacing:0;color:var(--mute)}
 .tools{display:flex;gap:8px}
 
 /* ---------- Barra di navigazione sospesa ---------- */
@@ -213,6 +215,7 @@ const sample=()=>{
 const blank=()=>({v:1,example:false,timer:null,target:105,profile:{name:'',course:'',level:'Triennio',cfa:180,goal:600},exams:[],blocks:[]});
 
 /* ========== Store: ogni dato letto viene ripulito, mai fidarsi ========== */
+const bgs=[['onde','Onde','#3d3431'],['neutro','Ventagli','#2b2725'],['velluto','Velluto','#6f0b28']]; // id salvato, nome, colore della barra
 const KEY='conservatorio-palermo-v1';
 let mem=false,S;
 const norm=r=>{
@@ -227,7 +230,7 @@ const norm=r=>{
   const has=i=>exams.some(e=>e.id===i)?i:'';
   const blocks=r.blocks.filter(b=>b&&txt(b.title,100)&&isDate(b.date)).slice(0,5000).map(b=>({id:id(b.id),title:txt(b.title,100),examId:has(b.examId),date:b.date,minutes:int(b.minutes,1,600,30),done:!!b.done}));
   const tm=r.timer&&Number.isFinite(r.timer.start)&&r.timer.start<=Date.now()?{start:r.timer.start,examId:has(r.timer.examId)}:null;
-  return{v:1,example:!!r.example,theme:['light','dark'].includes(r.theme)?r.theme:'auto',timer:tm,target:int(r.target,66,110,105),
+  return{v:1,example:!!r.example,bg:bgs.some(b=>b[0]===r.bg)?r.bg:'onde',theme:['light','dark'].includes(r.theme)?r.theme:'auto',timer:tm,target:int(r.target,66,110,105),
     profile:{name:txt(p.name,40),course:txt(p.course,60),level:p.level==='Biennio'?'Biennio':'Triennio',cfa:int(p.cfa,1,400,180),goal:int(p.goal,30,6000,600)},exams,blocks};
 };
 const load=()=>{
@@ -296,7 +299,7 @@ const views={
     const t=today(),up=upcoming(),nx=up.find(e=>e.date>=t),late=up.filter(e=>e.date<t),bl=S.blocks.filter(b=>b.date===t),left=bl.filter(b=>!b.done);
     const other=up.filter(e=>e.date>=t&&e!==nx),und=S.exams.filter(e=>!e.passed&&!e.date).length;
     const n=nx&&diff(nx.date),dn=nx&&nx.program.filter(x=>x.done).length;
-    return page(top(S.profile.name?`Ciao, ${esc(S.profile.name)}`:'Oggi',cap(fmt(t,{weekday:'long',day:'numeric',month:'long'})))+
+    return page(top(`<span class="day">${cap(fmt(t,{weekday:'long',day:'numeric',month:'long'}))}</span>`)+
     (nx?`<p>Prossimo esame</p><h2>${esc(nx.name)}</h2>
       <div class="cnt">${n?`<b>${n}</b>`:''}<span><strong>${n===0?'È oggi':n===1?'giorno':'giorni'}</strong>${n?fmt(nx.date,{weekday:'long',day:'numeric',month:'long'}):'In bocca al lupo'}</span></div>
       ${nx.program.length?progStaff(nx.program):''}
@@ -333,7 +336,7 @@ const views={
   },
   carriera(){
     const a=avg(),c=cfaOk(),ps=passed(),tot=S.profile.cfa,cols=`grid-template-columns:repeat(${ps.length},minmax(84px,1fr));min-width:${ps.length*84}px`;
-    return page(top('Carriera',[S.profile.level,esc(S.profile.course)].filter(Boolean).join(' di '))+
+    return page(top('Carriera',[esc(S.profile.name),[S.profile.level,esc(S.profile.course)].filter(Boolean).join(' di ')].filter(Boolean).join(', '))+
     `<div class="kpi"><div class="main"><b>${a===null?'–':dec(a,2)}</b><span>Media ponderata in trentesimi</span></div>
       <div><b>${a===null?'–':dec(a*110/30)}<small> / 110</small></b><span>Base voto finale</span></div>
       <div><b>${c}<small> / ${tot}</small></b><span>CFA acquisiti</span></div></div>
@@ -363,7 +366,7 @@ const keep=(box,fn)=>{
   const a=document.activeElement,k=box.contains(a)?a.id?'#'+CSS.escape(a.id):a.dataset.act?`[data-act="${a.dataset.act}"][data-id="${a.dataset.id}"]`:'':null;
   fn();if(k!==null){const e=k&&box.querySelector(k);(e||box.querySelector('#dt')||$('main')).focus({preventScroll:true})}};
 const osDark=matchMedia('(prefers-color-scheme:dark)');
-const paint=()=>{const r=document.documentElement,t=S.theme==='light'||S.theme==='dark'?S.theme:r.dataset.theme||(osDark.matches?'dark':'light');if(r.dataset.tema!==t)r.dataset.tema=t};
+const paint=()=>{const r=document.documentElement,t=S.theme==='light'||S.theme==='dark'?S.theme:r.dataset.theme||(osDark.matches?'dark':'light');if(r.dataset.tema!==t)r.dataset.tema=t;const b=bgs.find(x=>x[0]===S.bg)||bgs[0];r.dataset.sfondo=b[0];document.querySelector('meta[name=theme-color]')?.setAttribute('content',b[2])};
 const render=()=>{
   paint();
   const sc=document.querySelector('.scroll')?.scrollLeft??1e6; // la prima volta parte dai voti recenti
@@ -413,6 +416,7 @@ const sheets={
   pick(){return title('Cosa studi adesso?')+`<form data-f="pick" data-id="" novalidate>${Sel('px','Esame',upcoming()[0]?.id||'',examOpts())}${foot('Avvia timer')}</form>`},
   settings(){const p=S.profile;
     return title('Impostazioni')+`<h2 style="margin:8px 0 10px">Aspetto</h2><div class="seg" role="group" aria-label="Tema">${themes.map(([k,l])=>`<button type="button" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||'auto')===k}">${l}</button>`).join('')}</div>
+    <p style="margin:16px 0 8px;font-weight:500">Sfondo</p><div class="seg" role="group" aria-label="Sfondo">${bgs.map(([k,l])=>`<button type="button" data-act="bg" data-id="${k}" aria-pressed="${(S.bg||'onde')===k}">${l}</button>`).join('')}</div>
     <div class="sec"><h2 style="margin-bottom:12px">Profilo</h2><form data-f="profile" data-id="" novalidate>${I('pn','Nome',p.name,'maxlength="40" autocomplete="given-name"')}${I('pc','Corso o strumento',p.course,'maxlength="60"')}
     <div class="fs">${Sel('pl','Percorso',p.level,[['Triennio','Triennio'],['Biennio','Biennio']])}${I('pf','CFA totali',p.cfa,'type="number" inputmode="numeric" min="1" max="400"')}</div>
     ${I('pg','Obiettivo di studio settimanale (ore)',p.goal/60,'type="number" inputmode="decimal" min="0.5" max="100" step="0.5"')}${foot('Salva profilo')}</form></div>
@@ -440,6 +444,7 @@ const themes=[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']];
 const own=s=>{s.example=false};
 let armed=false;
 const acts={
+  bg(id){S.bg=id;save();paint();document.querySelectorAll('[data-act=bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))},
   theme(id){S.theme=id;save();paint();document.querySelectorAll('[data-act=theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))},
   close:shut,undo(){const f=undoFn;undoFn=null;f?.()},settings(){armed=false;show('settings')},
   exam:id=>show('exam',id),newExam:()=>show('editExam',''),editExam:id=>show('editExam',id),outcome:id=>show('outcome',id),
