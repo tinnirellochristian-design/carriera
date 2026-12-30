@@ -224,8 +224,8 @@ const norm=r=>{
   const p=r.profile||{};
   const exams=r.exams.filter(e=>e&&txt(e.name,100)).slice(0,200).map(e=>{
     const type=e.type==='idoneita'?'idoneita':'voto',grade=type==='voto'?int(e.grade,18,30,null):null;
-    const date=isDate(e.date)?e.date:'',passed=!!e.passed&&!!date&&(type==='idoneita'||grade!==null);
-    return{id:id(e.id),name:txt(e.name,100),year:int(e.year,1,3,1),cfa:int(e.cfa,1,60,1),type,date,passed,grade:passed?grade:null,lode:passed&&grade===30&&!!e.lode,notes:txt(e.notes,1000),
+    const date=isDate(e.date)?e.date:'',passed=!!e.passed&&(type==='idoneita'||grade!==null);
+    return{id:id(e.id),name:txt(e.name,100),year:int(e.year,1,3,1),cfa:int(e.cfa,1,60,1),type,date,passed,prep:!passed&&!!e.prep,grade:passed?grade:null,lode:passed&&grade===30&&!!e.lode,notes:txt(e.notes,1000),
       program:(Array.isArray(e.program)?e.program:[]).filter(x=>x&&txt(x.text,140)).slice(0,40).map(x=>({id:id(x.id),text:txt(x.text,140),done:!!x.done}))}});
   const has=i=>exams.some(e=>e.id===i)?i:'';
   const blocks=r.blocks.filter(b=>b&&txt(b.title,100)&&isDate(b.date)).slice(0,5000).map(b=>({id:id(b.id),title:txt(b.title,100),examId:has(b.examId),date:b.date,minutes:int(b.minutes,1,600,30),done:!!b.done}));
@@ -289,7 +289,7 @@ const examRow=e=>{
   const p=e.program,late=!e.passed&&e.date&&diff(e.date)<0;
   const tile=e.passed?`<span class="tile g ${e.lode?'lode':''}">${e.type==='idoneita'?tickIco+'<span class="sr">Idoneo</span>':e.grade+(e.lode?'<span class="sr"> e lode</span>':'')}</span>`
     :e.date?dayTile(e.date):`<button class="tile no" data-act="editExam" data-id="${e.id}" aria-label="Fissa la data di ${esc(e.name)}">${plus}</button>`;
-  const sub=[e.cfa+' CFA',e.passed?(e.lode?'con lode, ':'')+fmt(e.date,{day:'numeric',month:'short',year:'numeric'}):late?'da registrare':e.date?when(e.date):'senza data',!e.passed&&p.length?`${p.filter(x=>x.done).length} di ${p.length} pronti`:''].filter(Boolean).join(', ');
+  const sub=[e.cfa+' CFA',e.passed?(e.lode?'con lode, ':'')+(e.date?fmt(e.date,{day:'numeric',month:'short',year:'numeric'}):'data da aggiungere'):late?'da registrare':e.date?when(e.date):e.prep?'in preparazione':'senza data',!e.passed&&p.length?`${p.filter(x=>x.done).length} di ${p.length} pronti`:''].filter(Boolean).join(', ');
   return`<li class="row">${tile}<button class="go" data-act="exam" data-id="${e.id}"><b>${esc(e.name)}</b><span>${sub}</span></button></li>`};
 
 /* ========== Viste ========== */
@@ -357,7 +357,7 @@ const list=()=>{
   if(!S.exams.length)return`<div class="card">${empty('Nessun esame','Inserisci gli esami del tuo piano di studi.',btn('newExam','Aggiungi esame','p'))}</div>`;
   const l=S.exams.filter(e=>(filter==='tutti'||(filter==='ok')===e.passed)&&e.name.toLowerCase().replace(/’/g,"'").includes(q.trim().toLowerCase().replace(/’/g,"'")));
   if(!l.length)return`<div class="card">${empty('Nessun risultato','Prova con un’altra parola o un altro filtro.')}</div>`;
-  return[1,2,3].map(y=>{const g=l.filter(e=>e.year===y).sort((a,b)=>a.passed-b.passed||(a.date||'9').localeCompare(b.date||'9'));
+  return[1,2,3].map(y=>{const g=l.filter(e=>e.year===y).sort((a,b)=>a.passed-b.passed||(a.date||'9').localeCompare(b.date||'9')||!!b.prep-!!a.prep);
     return g.length?`<section class="grp"><h2>${y}° anno</h2><div class="card"><ul>${g.map(examRow).join('')}</ul></div></section>`:''}).join('');
 };
 
@@ -392,7 +392,7 @@ const foot=(l,x='')=>`<div class="act2">${x}<button class="b p">${l}</button></d
 const sheets={
   exam(id){const e=exam(id);if(!e)return'';const k=e.program.filter(x=>x.done).length;
     return title(esc(e.name))+`<p class="mute">${e.year}° anno, ${e.cfa} CFA${e.type==='idoneita'?', idoneità':''}</p>
-    <p style="margin-top:8px;font-weight:600">${e.passed?`${voto(e)}, ${fmt(e.date,{day:'numeric',month:'long',year:'numeric'})}`:e.date?`${cap(fmt(e.date,{weekday:'long',day:'numeric',month:'long'}))}, ${when(e.date)}`:'Data da fissare'}</p>
+    <p style="margin-top:8px;font-weight:600">${e.passed?`${voto(e)}${e.date?', '+fmt(e.date,{day:'numeric',month:'long',year:'numeric'}):', data da aggiungere'}`:e.date?`${cap(fmt(e.date,{weekday:'long',day:'numeric',month:'long'}))}, ${when(e.date)}`:e.prep?'In preparazione, data da fissare':'Data da fissare'}</p>
     ${e.notes?`<p style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.notes)}</p>`:''}
     <div class="act2">${btn('outcome',e.passed?'Modifica esito':'Registra esito',e.passed?'':'p',id)}${e.passed||S.timer?'':btn('start','Studia ora','',id)}${btn('editExam','Modifica','',id)}</div>
     <div class="sec"><h2>Programma${e.program.length?` <span class="mute num" style="font-weight:400">${k} di ${e.program.length}</span>`:''}</h2>
@@ -404,11 +404,12 @@ const sheets={
     <div class="fs">${Sel('ey','Anno',e.year,[[1,'1° anno'],[2,'2° anno'],[3,'3° anno']])}${I('ec','CFA',e.cfa,'type="number" inputmode="numeric" min="1" max="60"')}</div>
     ${e.passed?'':Sel('et','Valutazione',e.type,[['voto','Voto in trentesimi'],['idoneita','Idoneità, non fa media']])}
     ${I('ed',e.passed?'Data dell’esame':'Data (se la conosci)',e.date,'type="date"')}
+    ${e.passed?'':`<div class="f in"><label><input id="ep" type="checkbox" ${e.prep?'checked':''}>Lo sto preparando</label></div>`}
     ${F('eo','Note',`<textarea id="eo" maxlength="1000">${esc(e.notes)}</textarea>`)}${foot(id?'Salva':'Aggiungi esame')}</form>`},
   outcome(id){const e=exam(id);if(!e)return'';const v=e.type==='voto';
     return title('Registra esito')+`<p class="mute" style="margin-bottom:16px">${esc(e.name)}, ${e.cfa} CFA</p><form data-f="outcome" data-id="${id}" novalidate>
     ${v?I('og','Voto (18–30)',e.grade??'','type="number" inputmode="numeric" min="18" max="30"')+`<div class="f in"><label><input id="ol" type="checkbox" ${e.lode?'checked':''}>Con lode</label><p class="err" id="ol-e"></p></div>`:'<p style="margin-bottom:16px">Confermi l’idoneità ottenuta?</p>'}
-    ${I('od','Data',e.date&&e.date<=today()?e.date:today(),`type="date" max="${today()}"`)}${foot('Salva esito')}</form>`},
+    ${I('od','Data (se la ricordi)',e.passed||(e.date&&e.date<=today())?e.date:today(),`type="date" max="${today()}"`)}${foot('Salva esito')}</form>`},
   block(id,d){const b=S.blocks.find(x=>x.id===id)||{title:'',examId:'',date:d||today(),minutes:60};
     return title(id?'Modifica sessione':'Nuova sessione')+`<form data-f="block" data-id="${id||''}" novalidate>${I('bt','Cosa studi',b.title,'maxlength="100" autocomplete="off" placeholder="Es. Sonata, primo tempo"')}
     ${Sel('bx','Esame',b.examId,examOpts(b.examId))}<div class="fs">${I('bd','Giorno',b.date,'type="date"')}${I('bm','Minuti',b.minutes,'type="number" inputmode="numeric" min="1" max="600"')}</div>
@@ -473,15 +474,15 @@ document.addEventListener('submit',ev=>{
   if(f==='exam'){
     const e=exam(id),ps=e?.passed;
     const dup=S.exams.some(x=>x.id!==id&&x.name.toLowerCase()===v('en').toLowerCase());
-    if(!check([['en',v('en')&&!dup,dup?'Esiste già un esame con questo nome.':'Scrivi il nome dell’esame.'],['ec',strictInt(v('ec'),1,60),'Inserisci un numero intero tra 1 e 60.'],['ed',dateOk('ed')&&(!ps||(v('ed')&&v('ed')<=today())),ps?'Serve una data non futura.':'Inserisci una data valida.']]))return;
+    if(!check([['en',v('en')&&!dup,dup?'Esiste già un esame con questo nome.':'Scrivi il nome dell’esame.'],['ec',strictInt(v('ec'),1,60),'Inserisci un numero intero tra 1 e 60.'],['ed',dateOk('ed')&&(!ps||v('ed')<=today()),ps?'Serve una data non futura.':'Inserisci una data valida.']]))return;
     if(!e&&S.exams.length>=200)return toast('Hai raggiunto il limite di 200 esami.');
-    const o={name:v('en'),year:+v('ey'),cfa:+v('ec'),date:v('ed'),notes:v('eo')};if(!ps)o.type=v('et');
+    const o={name:v('en'),year:+v('ey'),cfa:+v('ec'),date:v('ed'),notes:v('eo')};if(!ps){o.type=v('et');o.prep=$('ep').checked}
     if(e)cur={k:'exam',a:[id]};else{shut();filter='tutti';q=''}
     commit(s=>{own(s);if(e)Object.assign(exam(id),o);else s.exams.push({id:uid(),passed:false,grade:null,lode:false,program:[],...o})},e?'Esame aggiornato':'Esame aggiunto');
   }
   if(f==='outcome'){
     const e=exam(id),vt=e.type==='voto',g=v('og'),l=vt&&$('ol').checked;
-    const errs=[['od',dateOk('od')&&v('od')&&v('od')<=today(),'Serve una data non futura.']];
+    const errs=[['od',dateOk('od')&&v('od')<=today(),'Serve una data non futura.']];
     if(vt){const ok=strictInt(g,18,30);errs.unshift(['og',ok,'Inserisci un voto intero tra 18 e 30.'],['ol',!ok||!l||+g===30,'La lode è possibile solo con 30.'])}
     if(!check(errs))return;const d=v('od');shut();
     commit(s=>{own(s);Object.assign(exam(id),{passed:true,grade:vt?+g:null,lode:l,date:d})},'Esito registrato');
