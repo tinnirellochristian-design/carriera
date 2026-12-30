@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carriera in Conservatorio</title>
+<meta name="claude:search" content="App in italiano per studenti di conservatorio (Palermo): piano degli esami, programma di ogni esame, studio settimanale con timer, media ponderata e CFA. Lo studente aggiunge esami, registra voti e pianifica lo studio. Pensata per il telefono: testata a sipario di velluto rosso, note dorate su un pentagramma per voti e programma, tema chiaro o scuro. Libretto universitario, exam tracker, study planner.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta name="theme-color" content="#6f0b28">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carriera">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})})</script>
+<link rel="preload" as="image" href="sipario.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>
+/* ---------- Token: il tema è risolto dallo script in data-tema ---------- */
+:root{color-scheme:light;--bg:#f5f2f3;--card:#fff;--fill:#ece6e8;--ink:#1f1216;--mute:#6b5c61;--line:#e8e0e2;--acc:#980f36;--btn:#8f0f33;--gold:#f3d594;--medal:#8f0f33;--onmedal:#fff;--glass:#ffffffd9;--sh:0 1px 2px #3a0a1a0d,0 10px 30px #3a0a1a12;
+--serif:ui-serif,"New York",Newsreader,Georgia,serif}
+:root[data-tema=dark]{color-scheme:dark;--bg:#0e080a;--card:#1b1215;--fill:#2d2125;--ink:#f8f0f2;--mute:#b8a7ad;--line:#33262b;--acc:#ff91a9;--btn:#b01b43;--medal:#3a1a24;--onmedal:#f3d594;--glass:#21161ad9;--sh:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font:600 38px/1.05 var(--serif);letter-spacing:-.02em}
+h2{font:600 23px/1.2 var(--serif);letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums lining-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- Sipario: la testata di ogni schermata ---------- */
+.stage{--acc:#f3d594;--mute:#f6dbe2;--fill:#ffffff24;--line:#ffffff2e;--btn:#f3d594;--staff:#ffffff59;--note:#f3d594;--hole:#6f0b28;color:#fff;
+padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,calc((100% - 960px)/2)) 58px;
+background:linear-gradient(#1a020922,#1a020900 30%,#1a0209a6),url(sipario.jpg) var(--px,50%) 0/max(100%,1600px) auto no-repeat,#3a0615}
+[data-view=esami]{--px:18%}[data-view=studio]{--px:82%}[data-view=carriera]{--px:34%}
+.sheetup{position:relative;margin-top:-30px;border-radius:30px 30px 0 0;background:var(--bg);padding:24px max(16px,calc((100% - 960px)/2)) calc(180px + env(safe-area-inset-bottom,0px))}
+main{outline:0}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+header.top>div:first-child{flex:1}
+header.top p{font-size:15px}
+.tools{display:flex;gap:8px}
+
+/* ---------- Barra di navigazione sospesa ---------- */
+nav{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:430px;margin:auto;display:flex;padding:6px;border-radius:34px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 0 0 1px var(--line),0 12px 34px #1a040b33}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;min-height:54px;font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;border-radius:28px}
+nav a[aria-current]{color:var(--acc);background:var(--fill);font-weight:600}
+nav svg,.ico svg,.tile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.two{display:grid;gap:16px;align-items:start}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.card{background:var(--card);border-radius:24px;padding:18px 20px;box-shadow:var(--sh)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;min-height:44px}
+
+/* ---------- Controlli ---------- */
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:24px;background:var(--fill);font-weight:600;font-size:16px;text-decoration:none;color:inherit;transition:transform .15s,opacity .15s}
+.b:active,.ico:active,.go:active{transform:scale(.97);opacity:.8}
+.b.p{background:var(--btn);color:#fff}.stage .b.p{color:#3d0616}
+.b.t{background:none;color:var(--acc);padding:0 8px;min-height:44px}
+.ico{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--fill);flex:none;padding:0}
+.ico.p{background:var(--btn);color:#3d0616}
+.ck{width:44px;height:44px;flex:none;display:grid;place-items:center;margin-left:-8px;border-radius:50%;padding:0}
+.ck i{width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;transition:background .15s}
+.ck[aria-checked=true] i{background:var(--btn);border-color:var(--btn)}
+.ck[aria-checked=true] i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.seg{display:flex;background:var(--fill);border-radius:24px;padding:4px}
+.seg button{flex:1 0 auto;min-height:44px;padding:0 12px;border-radius:20px;font-size:15px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600;box-shadow:0 1px 5px #0003}
+input:not([type=range]),select,textarea{width:100%;min-height:50px;border:1px solid transparent;border-radius:16px;background:var(--fill);padding:10px 16px;font-size:16px}
+textarea{resize:vertical;min-height:88px}select option{color:#1f1216;background:#fff}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+[aria-invalid=true]{border-color:var(--acc)!important}
+input[type=range]{width:100%;height:44px;accent-color:var(--btn)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--btn)}
+
+/* ---------- Righe ---------- */
+.row{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:70px;padding:9px 0}
+.row:first-child{border-top:0}
+.row .go{flex:1;text-align:left;padding:4px 0;min-height:44px;overflow-wrap:anywhere}
+.row .go b{display:block;font-weight:600;line-height:1.3}
+.row .go span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.done b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.tile{width:52px;height:52px;flex:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--fill);font:600 22px/1 var(--serif);font-variant-numeric:lining-nums;padding:0}
+.tile small{font:600 13px/1.1 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;color:var(--acc)}
+.tile.g{border-radius:50%;background:var(--medal);color:var(--onmedal)}
+.tile.lode{box-shadow:0 0 0 2px var(--card),0 0 0 4px #c9a052}
+.tile.no{background:none;border:1.5px dashed var(--mute);color:var(--mute)}
+.empty{padding:20px 0;text-align:center;color:var(--mute)}.empty b{display:block;color:var(--ink);font:600 21px/1.25 var(--serif);margin-bottom:5px}.empty .b{margin-top:14px}
+
+/* ---------- Prossimo esame ---------- */
+.stage h2{font-size:clamp(27px,7.4vw,40px);line-height:1.08;letter-spacing:-.02em;overflow-wrap:anywhere;margin-top:3px}
+.stage p{color:var(--mute)}
+.cnt{display:flex;align-items:flex-end;gap:14px;margin-top:24px}
+.cnt b{font:600 clamp(92px,27vw,132px)/.78 var(--serif);letter-spacing:-.05em;font-variant-numeric:lining-nums;color:var(--note)}
+.cnt span{font-size:16px;line-height:1.35;color:var(--mute)}.cnt span strong{display:block;color:#fff;font-size:21px;font-weight:600}
+.act{display:flex;gap:10px;margin-top:16px}.act .b{flex:0 1 210px}
+
+/* ---------- Pentagramma ---------- */
+.staff{position:relative;display:grid;height:184px}
+.staff>hr{position:absolute;left:0;right:0;height:1px;border:0;margin:0;background:var(--staff)}
+.staff svg{width:40px;height:184px;justify-self:center;overflow:visible;position:relative}
+.staff .yr{border-left:2px solid var(--staff);position:absolute;top:66px;height:65px}
+.big{display:flex;margin-top:-6px}
+.scale{position:relative;width:30px;flex:none;font-size:13px;color:var(--mute)}
+.scale span{position:absolute;transform:translateY(-50%)}
+.scroll{overflow-x:auto;flex:1;padding-bottom:4px;margin-right:-20px;scrollbar-width:none}
+.names{display:grid;margin-top:-18px}
+.names button{padding:6px 4px;font-size:13px;line-height:1.25;text-align:center;align-self:start;min-height:44px;border-radius:10px}
+.names b{display:block;font:600 19px/1.3 var(--serif);color:var(--note);font-variant-numeric:lining-nums}
+
+/* ---------- Settimana e dati ---------- */
+.wk{text-align:center;flex:1}.wk h2{font-size:22px;margin:0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
+.week button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0;border-radius:18px;font-size:14px;color:var(--mute)}
+.week button[aria-pressed=true]{background:var(--fill)}
+.week .col{height:100px;width:min(26px,62%);display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
+.week .col i{display:block;border-radius:7px;background:var(--note)}.week .col i.pl{background:none;border:1.5px solid var(--note)}
+.week b{font:600 20px/1.1 var(--serif);color:#fff;font-variant-numeric:lining-nums}.week .now,.week b.now{color:var(--note)}
+.pb{height:7px;border-radius:4px;background:var(--fill);overflow:hidden;margin-top:7px}.pb i{display:block;height:100%;background:var(--btn);border-radius:4px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.kpi b{display:block;font:600 34px/1.1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.kpi .main{grid-column:1/-1}.kpi .main b{font-size:clamp(78px,23vw,116px);line-height:.9;letter-spacing:-.045em;color:var(--note)}
+.kpi small{font:500 16px/1 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;letter-spacing:0;color:var(--mute)}
+.kpi span{color:var(--mute);font-size:15px}
+.stack>*+*{margin-top:16px}
+.grp{margin-top:24px}.grp h2{margin:0 4px 10px}.grp .card{padding-block:6px}
+
+/* ---------- Fogli, timer, avvisi ---------- */
+dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:100%;max-width:100%;max-height:92%;margin:auto 0 0;border-radius:32px 32px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1a040b99}
+dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet{padding:10px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+@media(min-width:640px){dialog{width:520px;margin:auto;border-radius:32px}.sheet{padding:26px 26px 30px}.sheet::before{display:none}}
+.sheet .head{align-items:flex-start}.sheet .head h2{font-size:28px;line-height:1.12;padding-top:7px;overflow-wrap:anywhere;outline:0}
+.f{margin-bottom:16px}.f label{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.f .err{color:var(--acc);font-size:14px;margin-top:5px}.f .err:empty{display:none}
+.f.in label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}
+.fs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.act2{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.act2 .b{flex:1 1 130px}.act2 .p{flex:1 1 100%}
+.sec{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.add{display:flex;gap:8px;margin-top:8px}
+#timer{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:auto;max-width:430px;background:#5f0921;color:#fff;border-radius:32px;padding:7px 7px 7px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 0 0 1px #f3d59455,0 12px 34px #1a040b55}
+#timer[hidden]{display:none}#timer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#timer b{font:600 23px/1 var(--serif);color:#f3d594}#timer .b{background:#f3d594;color:#3d0616}
+#toast{position:fixed;z-index:9;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px));margin:auto;max-width:430px;background:var(--ink);color:var(--bg);border-radius:22px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:10px;min-height:58px;font-size:15px;box-shadow:0 12px 34px #0005}
+#toast:empty{display:none}#toast span{flex:1}#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Sezioni">
+<a href="#oggi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/></svg>Oggi</a>
+<a href="#esami"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.3 1.3L7 4.8M3.5 12l1.3 1.3L7 10.8M3.5 18l1.3 1.3L7 16.8"/></svg>Esami</a>
+<a href="#studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5zM6.3 15.5h11.4M12 15.5L18.5 5"/></svg>Studio</a>
+<a href="#carriera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6.3" cy="18" rx="2.8" ry="2.3"/><ellipse cx="17.3" cy="16" rx="2.8" ry="2.3"/></svg>Carriera</a>
+</nav>
+<main id="main" tabindex="-1"></main>
+<div id="timer" role="group" aria-label="Sessione di studio in corso" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="sheet" id="sheet"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ========== Utilità ========== */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(D(s))===s&&s>='1980'&&s<'2100';
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=s=>Math.round((D(s)-D(today()))/864e5);
+const fmt=(s,o={day:'numeric',month:'long'})=>new Intl.DateTimeFormat('it-IT',o).format(D(s));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const dec=(n,p=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:p,maximumFractionDigits:p});
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const when=s=>{const n=diff(s);return n===0?'oggi':n===1?'domani':n===-1?'ieri':n>0?`tra ${n} giorni`:`${-n} giorni fa`};
+const monday=s=>addD(s,-((D(s).getDay()+6)%7));
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const int=(v,a,b,d)=>{const n=Math.round(Number(v));return v!==null&&v!==''&&Number.isFinite(n)&&n>=a&&n<=b?n:d};
+const txt=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+
+/* ========== Dati di esempio (piano plausibile, non ufficiale) ========== */
+const sample=()=>{
+  const t=today(),wd=n=>{const d=addD(t,n);return D(d).getDay()?d:addD(d,1)};
+  const P=(l,k=0)=>l.map((text,i)=>({id:uid(),text,done:i<k}));
+  const E=(name,year,cfa,o={})=>({id:uid(),name,year,cfa,type:'voto',date:'',passed:false,grade:null,lode:false,notes:'',program:[],...o});
+  const ok=(n,grade,lode=false)=>({passed:true,date:wd(n),grade,lode}),id=n=>({type:'idoneita',passed:true,date:wd(n)});
+  const st=E('Storia della musica II',2,6,{date:wd(9),notes:'Portare il materiale d’ascolto annotato.',program:P(['L’opera italiana del primo Ottocento','Beethoven: le sinfonie','Il Lied: Schubert e Schumann','Chopin e Liszt','Verdi: la trilogia popolare','Wagner e il dramma musicale','Debussy e il primo Novecento'],4)});
+  const ar=E('Teoria e tecniche dell’armonia II',2,9,{date:wd(23),program:P(['Modulazione ai toni lontani','Accordi alterati','Armonizzazione di un corale','Analisi di un tempo di sonata','Basso dato a quattro parti'],2)});
+  const pr=E('Prassi esecutive e repertori: Pianoforte II',2,21,{date:wd(41),notes:'Programma di circa 40 minuti.',program:P(['Bach: Preludio e fuga dal Clavicembalo ben temperato','Beethoven: Sonata op. 31 n. 2','Chopin: due Studi op. 10','Debussy: un Preludio'],1)});
+  const B=(title,e,n,minutes,done)=>({id:uid(),title,examId:e?e.id:'',date:addD(t,n),minutes,done});
+  return{v:1,example:true,timer:null,target:105,
+    profile:{name:'',course:'Pianoforte',level:'Triennio',cfa:180,goal:900},
+    exams:[
+      E('Lingua inglese',1,3,id(-330)),E('Ear training I',1,6,ok(-322,27)),E('Storia della musica I',1,6,ok(-312,26)),
+      E('Informatica musicale',1,3,id(-300)),E('Teoria e tecniche dell’armonia I',1,9,ok(-196,28)),E('Letteratura dello strumento I',1,3,ok(-190,29)),
+      E('Esercitazioni corali',1,3,id(-186)),E('Musica da camera I',1,6,ok(-180,30)),E('Prassi esecutive e repertori: Pianoforte I',1,21,ok(-172,30,true)),
+      E('Ear training II',2,6,ok(-85,28)),st,ar,pr,
+      E('Musica da camera II',2,6),E('Lettura della partitura',2,6),E('Letteratura dello strumento II',2,3),E('Pratica dell’accompagnamento',2,3),
+      E('Prassi esecutive e repertori: Pianoforte III',3,21),E('Analisi delle forme compositive',3,9),E('Musica da camera III',3,6),E('Metodologia dell’insegnamento strumentale',3,6),
+      E('Acustica musicale',3,3),E('Diritto e legislazione dello spettacolo',3,3,{type:'idoneita'}),E('Attività a scelta',3,6,{type:'idoneita'}),E('Prova finale',3,6,{type:'idoneita'})],
+    blocks:[B('Studi op. 10, tempo lento',pr,-6,90,true),B('Corale a quattro parti',ar,-5,60,true),B('Ripasso Beethoven',st,-4,75,true),B('Sonata op. 31, primo tempo',pr,-3,120,true),B('Accordi alterati',ar,-2,45,true),B('Schubert, ascolti guidati',st,-1,60,true),
+      B('Preludio e fuga a mani separate',pr,0,60,true),B('Verdi: Rigoletto, Trovatore, Traviata',st,0,75,false),B('Basso dato, due esercizi',ar,0,45,false),
+      B('Wagner: Leitmotiv e Tristano',st,1,90,false),B('Sonata op. 31, secondo tempo',pr,2,90,false),B('Simulazione orale',st,4,60,false)]};
+};
+const blank=()=>({v:1,example:false,timer:null,target:105,profile:{name:'',course:'',level:'Triennio',cfa:180,goal:600},exams:[],blocks:[]});
+
+/* ========== Store: ogni dato letto viene ripulito, mai fidarsi ========== */
+const KEY='conservatorio-palermo-v1';
+let mem=false,S;
+const norm=r=>{
+  if(!r||typeof r!=='object'||!Array.isArray(r.exams)||!Array.isArray(r.blocks))throw Error('formato');
+  const seen=new Set(),id=v=>{const k=/^[\w-]{1,40}$/.test(v)&&!seen.has(v)?v:uid();seen.add(k);return k};
+  const p=r.profile||{};
+  const exams=r.exams.filter(e=>e&&txt(e.name,100)).slice(0,200).map(e=>{
+    const type=e.type==='idoneita'?'idoneita':'voto',grade=type==='voto'?int(e.grade,18,30,null):null;
+    const date=isDate(e.date)?e.date:'',passed=!!e.passed&&!!date&&(type==='idoneita'||grade!==null);
+    return{id:id(e.id),name:txt(e.name,100),year:int(e.year,1,3,1),cfa:int(e.cfa,1,60,1),type,date,passed,grade:passed?grade:null,lode:passed&&grade===30&&!!e.lode,notes:txt(e.notes,1000),
+      program:(Array.isArray(e.program)?e.program:[]).filter(x=>x&&txt(x.text,140)).slice(0,40).map(x=>({id:id(x.id),text:txt(x.text,140),done:!!x.done}))}});
+  const has=i=>exams.some(e=>e.id===i)?i:'';
+  const blocks=r.blocks.filter(b=>b&&txt(b.title,100)&&isDate(b.date)).slice(0,5000).map(b=>({id:id(b.id),title:txt(b.title,100),examId:has(b.examId),date:b.date,minutes:int(b.minutes,1,600,30),done:!!b.done}));
+  const tm=r.timer&&Number.isFinite(r.timer.start)&&r.timer.start<=Date.now()?{start:r.timer.start,examId:has(r.timer.examId)}:null;
+  return{v:1,example:!!r.example,theme:['light','dark'].includes(r.theme)?r.theme:'auto',timer:tm,target:int(r.target,66,110,105),
+    profile:{name:txt(p.name,40),course:txt(p.course,60),level:p.level==='Biennio'?'Biennio':'Triennio',cfa:int(p.cfa,1,400,180),goal:int(p.goal,30,6000,600)},exams,blocks};
+};
+const load=()=>{
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch{mem=true}
+  if(raw)try{return norm(JSON.parse(raw))}catch{try{localStorage.setItem(KEY+'-danneggiato',raw)}catch{}}
+  return sample();
+};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));mem=false}catch{if(!mem){mem=true;return false}}return true};
+/* Ogni modifica passa da qui: salva, ridisegna, e offre Annulla se c'è un messaggio */
+const commit=(fn,msg,undo=true)=>{
+  const prev=JSON.stringify(S);fn(S);const ok=save();render();redraw();
+  if(!ok)toast('Spazio del browser non disponibile: le modifiche valgono solo finché la pagina resta aperta.');
+  else if(msg)toast(msg,undo?()=>{S=JSON.parse(prev);save();render();redraw();toast('Modifica annullata')}:null);
+  else toast('');
+};
+
+/* ========== Logica accademica ========== */
+const exam=i=>S.exams.find(e=>e.id===i);
+const passed=()=>S.exams.filter(e=>e.passed).sort((a,b)=>a.year-b.year||a.date.localeCompare(b.date));
+const graded=()=>S.exams.filter(e=>e.passed&&e.type==='voto');
+const avg=()=>{const g=graded(),c=sum(g,e=>e.cfa);return c?sum(g,e=>e.cfa*e.grade)/c:null};
+const cfaOk=()=>sum(S.exams.filter(e=>e.passed),e=>e.cfa);
+const upcoming=()=>S.exams.filter(e=>!e.passed&&e.date).sort((a,b)=>a.date.localeCompare(b.date));
+const voto=e=>e.type==='idoneita'?'Idoneo':e.grade+(e.lode?' e lode':'');
+const need=()=>{ // media richiesta sugli esami con voto rimanenti per arrivare all'obiettivo
+  const g=graded(),c=sum(g,e=>e.cfa),r=sum(S.exams.filter(e=>!e.passed&&e.type==='voto'),e=>e.cfa);
+  return{r,m:r?(S.target*30/110*(c+r)-sum(g,e=>e.cfa*e.grade))/r:null}};
+
+/* ========== Pentagramma: linea in basso = 20, linea in alto = 28 ========== */
+const lines=[66,82,98,114,130].map(y=>`<hr style="top:${y}px">`).join('');
+const note=(step,full,lode)=>{
+  const y=130-step*8,down=step>=4,led=step<=-2?146:step>=10?50:0;
+  return`<svg viewBox="0 0 40 184" aria-hidden="true">${led?`<path d="M5 ${led}.5h30" stroke="var(--staff)"/>`:''}
+  <path d="${down?`M12 ${y+1}v46`:`M28 ${y-1}v-46`}" stroke="var(--note)" stroke-width="2"/>
+  <ellipse cx="20" cy="${y}" rx="9" ry="6.6" transform="rotate(-20 20 ${y})" fill="${full?'var(--note)':'var(--hole)'}" stroke="var(--note)" stroke-width="2"/>
+  ${lode?`<path d="M9 ${y-16}a11 10 0 0 1 22 0" fill="none" stroke="var(--acc)" stroke-width="2.6"/><circle cx="20" cy="${y-18}" r="2.4" fill="var(--acc)"/>`:''}</svg>`};
+const rest=()=>`<svg viewBox="0 0 40 184" aria-hidden="true"><rect x="11" y="82" width="18" height="8" fill="var(--note)"/></svg>`;
+const melody=[2,4,5,7,6,4,5,3,1,2,4,6,8,7,5,4];
+const progStaff=p=>{
+  const n=Math.min(p.length,16),k=p.length>16?Math.floor(p.filter(x=>x.done).length/p.length*16):0;
+  return`<div class="staff" aria-hidden="true" style="height:150px;margin-top:-22px;grid-template-columns:repeat(${n},minmax(0,1fr))">${lines}${p.slice(0,n).map((x,i)=>note(melody[i],p.length>16?i<k:x.done)).join('')}</div>`};
+
+/* ========== Componenti ========== */
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const xIco=svg('<path d="M7 7l10 10M17 7L7 17"/>'),plus=svg('<path d="M12 5v14M5 12h14"/>'),tickIco=svg('<path d="M6 12.500l4 4 8-9"/>');
+const chk=(act,id,on,label,x='')=>`<button class="ck" role="checkbox" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}" data-id="${id}" ${x}><i></i></button>`;
+const btn=(act,label,cls='',id='',x='')=>`<button class="b ${cls}" data-act="${act}" data-id="${id}" ${x}>${label}</button>`;
+const top=(t,sub,tools='')=>`<header class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="tools">${tools}
+<button class="ico" data-act="settings" data-id="" aria-label="Impostazioni">${svg('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>')}</button></div></header>`;
+const page=(stage,body)=>`<section class="stage">${stage}</section><div class="sheetup">${body}</div>`;
+const empty=(t,p,b='')=>`<div class="empty"><b>${t}</b>${p}<br>${b}</div>`;
+const blockRow=b=>`<li class="row ${b.done?'done':''}">${chk('tick',b.id,b.done,'Completato: '+b.title)}<button class="go" data-act="block" data-id="${b.id}"><b>${esc(b.title)}</b><span>${dur(b.minutes)}, ${exam(b.examId)?esc(exam(b.examId).name):'studio libero'}</span></button></li>`;
+const dayTile=d=>`<span class="tile" aria-hidden="true"><small>${fmt(d,{month:'short'})}</small>${D(d).getDate()}</span>`;
+const examRow=e=>{
+  const p=e.program,late=!e.passed&&e.date&&diff(e.date)<0;
+  const tile=e.passed?`<span class="tile g ${e.lode?'lode':''}">${e.type==='idoneita'?tickIco+'<span class="sr">Idoneo</span>':e.grade+(e.lode?'<span class="sr"> e lode</span>':'')}</span>`
+    :e.date?dayTile(e.date):`<button class="tile no" data-act="editExam" data-id="${e.id}" aria-label="Fissa la data di ${esc(e.name)}">${plus}</button>`;
+  const sub=[e.cfa+' CFA',e.passed?(e.lode?'con lode, ':'')+fmt(e.date,{day:'numeric',month:'short',year:'numeric'}):late?'da registrare':e.date?when(e.date):'senza data',!e.passed&&p.length?`${p.filter(x=>x.done).length} di ${p.length} pronti`:''].filter(Boolean).join(', ');
+  return`<li class="row">${tile}<button class="go" data-act="exam" data-id="${e.id}"><b>${esc(e.name)}</b><span>${sub}</span></button></li>`};
+
+/* ========== Viste ========== */
+let view='oggi',filter='tutti',q='',day=today();
+const views={
+  oggi(){
+    const t=today(),up=upcoming(),nx=up.find(e=>e.date>=t),late=up.filter(e=>e.date<t),bl=S.blocks.filter(b=>b.date===t),left=bl.filter(b=>!b.done);
+    const other=up.filter(e=>e.date>=t&&e!==nx),und=S.exams.filter(e=>!e.passed&&!e.date).length;
+    const n=nx&&diff(nx.date),dn=nx&&nx.program.filter(x=>x.done).length;
+    return page(top(S.profile.name?`Ciao, ${esc(S.profile.name)}`:'Oggi',cap(fmt(t,{weekday:'long',day:'numeric',month:'long'})))+
+    (nx?`<p>Prossimo esame</p><h2>${esc(nx.name)}</h2>
+      <div class="cnt">${n?`<b>${n}</b>`:''}<span><strong>${n===0?'È oggi':n===1?'giorno':'giorni'}</strong>${n?fmt(nx.date,{weekday:'long',day:'numeric',month:'long'}):'In bocca al lupo'}</span></div>
+      ${nx.program.length?progStaff(nx.program):''}
+      <p class="small">${nx.program.length?`${dn} ${dn===1?'argomento pronto':'argomenti pronti'} su ${nx.program.length}: sono le note piene.`:'<br>Aggiungi il programma per seguire la preparazione.'}</p>
+      <div class="act">${S.timer?'':btn('start','Studia ora','p',nx.id)}${btn('exam','Programma','',nx.id)}</div>`
+    :`<h2>${S.exams.length?'Nessun esame in calendario':'Il tuo piano parte da qui'}</h2><p style="margin-top:8px">${S.exams.length?'Fissa la data di un esame per vedere quanto manca.':'Aggiungi il primo esame del tuo piano di studi.'}</p>
+      <div class="act">${S.exams.length?'<a class="b p" href="#esami">Vai agli esami</a>':btn('newExam','Aggiungi esame','p')+btn('sample','Carica esempi')}</div>`),
+    `<div class="two"><section class="card"><div class="head"><h2>Da studiare oggi</h2>${btn('newBlock','Aggiungi','t',t)}</div>
+      ${bl.length?`<ul>${bl.sort((a,b)=>a.done-b.done).map(blockRow).join('')}</ul><p class="mute small" style="padding:8px 0 4px">${left.length?`Restano ${dur(sum(left,b=>b.minutes))}`:'Tutto fatto per oggi'}</p>`:empty('Giornata libera','Aggiungi una sessione, anche breve.')}</section>
+    <section class="card"><div class="head"><h2>In arrivo</h2>${und?`<a class="b t" style="font-size:15px" href="#esami">${und} senza data</a>`:''}</div>
+      ${late.length||other.length?`<ul>${late.map(e=>`<li class="row">${dayTile(e.date)}<button class="go" data-act="outcome" data-id="${e.id}"><b>${esc(e.name)}</b><span style="color:var(--acc);font-weight:600">Registra l’esito</span></button></li>`).join('')}${other.slice(0,4).map(examRow).join('')}</ul>`:'<p class="mute" style="padding-bottom:8px">Nessun altro esame con una data.</p>'}</section></div>`+
+    (S.example?`<p class="mute small" style="margin-top:18px;text-align:center">Dati di esempio, non il piano ufficiale.<br>${btn('settings','Inizia con i tuoi','t')}</p>`:''));
+  },
+  esami(){
+    const k=S.exams.filter(e=>e.passed).length,n=S.exams.length;
+    return page(top('Esami','',`<button class="ico p" data-act="newExam" data-id="" aria-label="Aggiungi esame">${plus}</button>`)+
+    `<p>${k} superati su ${n}</p><div class="pb"><i style="width:${n?k/n*100:0}%"></i></div>
+    <div style="margin-top:20px"><label class="sr" for="q">Cerca un esame</label><input id="q" type="search" placeholder="Cerca un esame" maxlength="100" value="${esc(q)}"></div>`,
+    `<div class="seg" role="group" aria-label="Filtra">${[['tutti','Tutti'],['dare','Da dare'],['ok','Superati']].map(([k,l])=>`<button data-act="filter" data-id="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')}</div><div id="list">${list()}</div>`);
+  },
+  studio(){
+    const m=monday(day),t=today(),ds=[...Array(7)].map((_,i)=>addD(m,i)),wk=S.blocks.filter(b=>b.date>=m&&b.date<=ds[6]);
+    const T=d=>[true,false].map(k=>sum(wk.filter(b=>b.date===d&&b.done===k),b=>b.minutes));
+    const mx=Math.max(60,...ds.map(d=>sum(T(d),x=>x))),dn=sum(wk.filter(b=>b.done),b=>b.minutes),bl=wk.filter(b=>b.date===day);
+    const by={};wk.filter(b=>b.done).forEach(b=>by[b.examId]=(by[b.examId]||0)+b.minutes);const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+    return page(top('Studio','',S.timer?'':btn('startPick','Avvia timer','p'))+
+    `<div style="display:flex;align-items:center;gap:8px"><button class="ico" data-act="week" data-id="-7" aria-label="Settimana precedente">${svg('<path d="M14.500 6l-6 6 6 6"/>')}</button>
+      <div class="wk"><h2>${m===monday(t)?'Questa settimana':fmt(m,{day:'numeric',month:'short'})+' – '+fmt(ds[6],{day:'numeric',month:'short'})}</h2><p class="small">${dur(dn)} su ${dur(S.profile.goal)}</p></div>
+      <button class="ico" data-act="week" data-id="7" aria-label="Settimana successiva">${svg('<path d="M9.500 6l6 6-6 6"/>')}</button></div>
+      <div class="week">${ds.map(d=>{const[a,b]=T(d);return`<button data-act="day" data-id="${d}" aria-pressed="${d===day}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}: ${dur(a)} fatti, ${dur(b)} da fare"><span class="col">${b?`<i class="pl" style="height:${Math.max(8,b/mx*94)}px"></i>`:''}${a?`<i style="height:${Math.max(8,a/mx*94)}px"></i>`:''}</span><span class="${d===t?'now':''}">${fmt(d,{weekday:'short'})}</span><b class="${d===t?'now':''}">${D(d).getDate()}</b></button>`}).join('')}</div>
+      <p class="small" style="margin-top:10px;text-align:center">Barra piena: studiato. Contorno: da fare.</p>`,
+    `<div class="two"><section class="card"><div class="head"><h2>${cap(fmt(day,{weekday:'long',day:'numeric',month:'long'}))}</h2>${btn('newBlock','Aggiungi','t',day)}</div>${bl.length?`<ul>${bl.sort((a,b)=>a.done-b.done).map(blockRow).join('')}</ul>`:empty('Niente in programma','Pianifica una sessione per questo giorno.')}</section>
+    <section class="card"><div class="head"><h2>Tempo per esame</h2></div>${rows.length?`<div class="stack" style="padding-bottom:8px">${rows.map(([i,v])=>`<div><div style="display:flex;gap:12px;justify-content:space-between"><span>${esc(exam(i)?.name||'Studio libero')}</span><span class="mute num" style="flex:none">${dur(v)}</span></div><div class="pb"><i style="width:${v/rows[0][1]*100}%"></i></div></div>`).join('')}</div>`:'<p class="mute" style="padding-bottom:8px">Completa una sessione per vedere dove va il tuo tempo.</p>'}</section></div>`);
+  },
+  carriera(){
+    const a=avg(),c=cfaOk(),ps=passed(),tot=S.profile.cfa,cols=`grid-template-columns:repeat(${ps.length},minmax(84px,1fr));min-width:${ps.length*84}px`;
+    return page(top('Carriera',[S.profile.level,esc(S.profile.course)].filter(Boolean).join(' di '))+
+    `<div class="kpi"><div class="main"><b>${a===null?'–':dec(a,2)}</b><span>Media ponderata in trentesimi</span></div>
+      <div><b>${a===null?'–':dec(a*110/30)}<small> / 110</small></b><span>Base voto finale</span></div>
+      <div><b>${c}<small> / ${tot}</small></b><span>CFA acquisiti</span></div></div>
+    ${ps.length?`<div class="big"><div class="scale" aria-hidden="true">${[20,22,24,26,28].map(g=>`<span style="top:${130-(g-20)*8}px">${g}</span>`).join('')}</div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Voti in ordine di anno e data"><div class="staff" style="${cols}">${lines}${ps.map(e=>e.type==='idoneita'?rest():note(e.grade-20,true,e.lode)).join('')}${ps.map((e,i)=>i&&ps[i-1].year!==e.year?`<span class="yr" style="left:${i/ps.length*100}%"></span>`:'').join('')}</div>
+      <div class="names" style="${cols}">${ps.map(e=>`<button data-act="exam" data-id="${e.id}"><b>${e.type==='idoneita'?'Idoneo':e.grade+(e.lode?'L':'')}</b>${esc(e.name)}</button>`).join('')}</div></div></div>
+      <p class="small" style="margin-top:14px">Più alta la nota, più alto il voto. La corona segna la lode, la pausa un’idoneità.</p>`
+      :'<p style="margin-top:22px">Registra il primo esito: comparirà qui come una nota sul pentagramma.</p>'}`,
+    `<div class="two"><section class="card"><h2 style="margin:6px 0 10px">Quanto ti serve</h2><label for="tg">Voto di partenza desiderato: <b class="num" id="tgv">${S.target}</b> / 110</label>
+      <input id="tg" type="range" min="66" max="110" value="${S.target}"><p id="need" aria-live="polite">${needTxt()}</p>
+      <p class="mute small" style="margin:10px 0 6px">La lode vale 30 e le idoneità non fanno media. Punti per tesi o carriera non sono inclusi: controlla il regolamento.</p></section>
+    <section class="card"><h2 style="margin:6px 0 14px">CFA per anno</h2><div class="stack" style="padding-bottom:8px">${[1,2,3].map(y=>{const l=S.exams.filter(e=>e.year===y),x=sum(l,e=>e.cfa),k=sum(l.filter(e=>e.passed),e=>e.cfa);return l.length?`<div><div style="display:flex;justify-content:space-between"><span>${y}° anno</span><span class="num mute">${k} su ${x}</span></div><div class="pb"><i style="width:${k/x*100}%"></i></div></div>`:''}).join('')||'<p class="mute">Nessun esame inserito.</p>'}</div></section></div>`);
+  }
+};
+const needTxt=()=>{const{r,m}=need();
+  return m===null?'Non restano esami con voto nel tuo piano.':m>30?`Con i ${r} CFA con voto ancora da dare non è più raggiungibile: servirebbe una media di ${dec(m)}.`:m<=18?`Ci arrivi superando tutti gli esami: bastano i voti minimi nei ${r} CFA rimanenti.`:`Serve una media di <b>${dec(m)}</b> nei ${r} CFA con voto ancora da dare.`};
+const list=()=>{
+  if(!S.exams.length)return`<div class="card">${empty('Nessun esame','Inserisci gli esami del tuo piano di studi.',btn('newExam','Aggiungi esame','p'))}</div>`;
+  const l=S.exams.filter(e=>(filter==='tutti'||(filter==='ok')===e.passed)&&e.name.toLowerCase().replace(/’/g,"'").includes(q.trim().toLowerCase().replace(/’/g,"'")));
+  if(!l.length)return`<div class="card">${empty('Nessun risultato','Prova con un’altra parola o un altro filtro.')}</div>`;
+  return[1,2,3].map(y=>{const g=l.filter(e=>e.year===y).sort((a,b)=>a.passed-b.passed||(a.date||'9').localeCompare(b.date||'9'));
+    return g.length?`<section class="grp"><h2>${y}° anno</h2><div class="card"><ul>${g.map(examRow).join('')}</ul></div></section>`:''}).join('');
+};
+
+/* ========== Render, conservando il focus ========== */
+const keep=(box,fn)=>{
+  const a=document.activeElement,k=box.contains(a)?a.id?'#'+CSS.escape(a.id):a.dataset.act?`[data-act="${a.dataset.act}"][data-id="${a.dataset.id}"]`:'':null;
+  fn();if(k!==null){const e=k&&box.querySelector(k);(e||box.querySelector('#dt')||$('main')).focus({preventScroll:true})}};
+const osDark=matchMedia('(prefers-color-scheme:dark)');
+const paint=()=>{const r=document.documentElement,t=S.theme==='light'||S.theme==='dark'?S.theme:r.dataset.theme||(osDark.matches?'dark':'light');if(r.dataset.tema!==t)r.dataset.tema=t};
+const render=()=>{
+  paint();
+  const sc=document.querySelector('.scroll')?.scrollLeft??1e6; // la prima volta parte dai voti recenti
+  keep($('main'),()=>$('main').innerHTML=views[view]());
+  const s=document.querySelector('.scroll');if(s)s.scrollLeft=sc;
+  $('main').dataset.view=view;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const T=$('timer');T.hidden=!S.timer;
+  T.innerHTML=S.timer?`<b class="num" data-clock></b><span>${esc(exam(S.timer.examId)?.name||'Studio libero')}</span>${btn('stop','Termina','p')}`:'';clock();
+};
+const clock=()=>{const c=document.querySelector('[data-clock]');if(!c||!S.timer)return;const s=Math.max(0,Math.floor((Date.now()-S.timer.start)/1e3)),h=Math.floor(s/3600),p=n=>String(n).padStart(2,'0');c.textContent=(h?h+':':'')+p(Math.floor(s/60)%60)+':'+p(s%60)};
+let tt,undoFn;
+const toast=(m,u)=>{clearTimeout(tt);undoFn=u;const t=$('toast');($('dlg').open?$('dlg'):document.body).append(t);
+  t.innerHTML=m?`<span>${esc(m)}</span>${u?'<button data-act="undo" data-id="">Annulla</button>':''}`:'';if(m)tt=setTimeout(()=>t.innerHTML='',u?9000:5000)};
+
+/* ========== Finestre ========== */
+const F=(id,label,ctl)=>`<div class="f"><label for="${id}">${label}</label>${ctl}<p class="err" id="${id}-e"></p></div>`;
+const I=(id,label,v,x='')=>F(id,label,`<input id="${id}" value="${esc(v)}" aria-describedby="${id}-e" ${x}>`);
+const Sel=(id,label,v,o)=>F(id,label,`<select id="${id}" aria-describedby="${id}-e">${o.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`);
+const examOpts=(cur='')=>[['','Studio libero'],...S.exams.filter(e=>!e.passed||e.id===cur).map(e=>[e.id,e.name])];
+const title=t=>`<div class="head"><h2 id="dt" tabindex="-1">${t}</h2><button type="button" class="ico" data-act="close" data-id="" aria-label="Chiudi">${xIco}</button></div>`;
+const foot=(l,x='')=>`<div class="act2">${x}<button class="b p">${l}</button></div>`;
+const sheets={
+  exam(id){const e=exam(id);if(!e)return'';const k=e.program.filter(x=>x.done).length;
+    return title(esc(e.name))+`<p class="mute">${e.year}° anno, ${e.cfa} CFA${e.type==='idoneita'?', idoneità':''}</p>
+    <p style="margin-top:8px;font-weight:600">${e.passed?`${voto(e)}, ${fmt(e.date,{day:'numeric',month:'long',year:'numeric'})}`:e.date?`${cap(fmt(e.date,{weekday:'long',day:'numeric',month:'long'}))}, ${when(e.date)}`:'Data da fissare'}</p>
+    ${e.notes?`<p style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.notes)}</p>`:''}
+    <div class="act2">${btn('outcome',e.passed?'Modifica esito':'Registra esito',e.passed?'':'p',id)}${e.passed||S.timer?'':btn('start','Studia ora','',id)}${btn('editExam','Modifica','',id)}</div>
+    <div class="sec"><h2>Programma${e.program.length?` <span class="mute num" style="font-weight:400">${k} di ${e.program.length}</span>`:''}</h2>
+    ${e.program.length?`<ul>${e.program.map(x=>`<li class="row ${x.done?'done':''}">${chk('topic',x.id,x.done,'Pronto: '+x.text,`data-ex="${id}"`)}<span class="go"><b style="font-weight:500">${esc(x.text)}</b></span><button class="ico" style="background:none" data-act="delTopic" data-id="${x.id}" data-ex="${id}" aria-label="Elimina ${esc(x.text)}">${xIco}</button></li>`).join('')}</ul>`:'<p class="mute" style="margin:6px 0">Aggiungi brani e argomenti, poi spuntali quando sono pronti.</p>'}
+    <form data-f="topic" data-id="${id}" novalidate><div class="add"><input id="tp" aria-label="Nuovo brano o argomento" placeholder="Nuovo brano o argomento" maxlength="140" aria-describedby="tp-e" autocomplete="off"><button class="b">Aggiungi</button></div><div class="f"><p class="err" id="tp-e"></p></div></form></div>
+    <div class="sec">${e.passed?btn('unpass','Annulla esito','t',id):''}${btn('delExam','Elimina esame','t',id)}</div>`},
+  editExam(id){const e=exam(id)||{name:'',year:1,cfa:'',type:'voto',date:'',notes:''};
+    return title(id?'Modifica esame':'Nuovo esame')+`<form data-f="exam" data-id="${id||''}" novalidate>${I('en','Nome',e.name,'maxlength="100" autocomplete="off"')}
+    <div class="fs">${Sel('ey','Anno',e.year,[[1,'1° anno'],[2,'2° anno'],[3,'3° anno']])}${I('ec','CFA',e.cfa,'type="number" inputmode="numeric" min="1" max="60"')}</div>
+    ${e.passed?'':Sel('et','Valutazione',e.type,[['voto','Voto in trentesimi'],['idoneita','Idoneità, non fa media']])}
+    ${I('ed',e.passed?'Data dell’esame':'Data (se la conosci)',e.date,'type="date"')}
+    ${F('eo','Note',`<textarea id="eo" maxlength="1000">${esc(e.notes)}</textarea>`)}${foot(id?'Salva':'Aggiungi esame')}</form>`},
+  outcome(id){const e=exam(id);if(!e)return'';const v=e.type==='voto';
+    return title('Registra esito')+`<p class="mute" style="margin-bottom:16px">${esc(e.name)}, ${e.cfa} CFA</p><form data-f="outcome" data-id="${id}" novalidate>
+    ${v?I('og','Voto (18–30)',e.grade??'','type="number" inputmode="numeric" min="18" max="30"')+`<div class="f in"><label><input id="ol" type="checkbox" ${e.lode?'checked':''}>Con lode</label><p class="err" id="ol-e"></p></div>`:'<p style="margin-bottom:16px">Confermi l’idoneità ottenuta?</p>'}
+    ${I('od','Data',e.date&&e.date<=today()?e.date:today(),`type="date" max="${today()}"`)}${foot('Salva esito')}</form>`},
+  block(id,d){const b=S.blocks.find(x=>x.id===id)||{title:'',examId:'',date:d||today(),minutes:60};
+    return title(id?'Modifica sessione':'Nuova sessione')+`<form data-f="block" data-id="${id||''}" novalidate>${I('bt','Cosa studi',b.title,'maxlength="100" autocomplete="off" placeholder="Es. Sonata, primo tempo"')}
+    ${Sel('bx','Esame',b.examId,examOpts(b.examId))}<div class="fs">${I('bd','Giorno',b.date,'type="date"')}${I('bm','Minuti',b.minutes,'type="number" inputmode="numeric" min="1" max="600"')}</div>
+    ${foot(id?'Salva':'Aggiungi sessione',id?btn('delBlock','Elimina','',id,'type="button"'):'')}</form>`},
+  pick(){return title('Cosa studi adesso?')+`<form data-f="pick" data-id="" novalidate>${Sel('px','Esame',upcoming()[0]?.id||'',examOpts())}${foot('Avvia timer')}</form>`},
+  settings(){const p=S.profile;
+    return title('Impostazioni')+`<h2 style="margin:8px 0 10px">Aspetto</h2><div class="seg" role="group" aria-label="Tema">${themes.map(([k,l])=>`<button type="button" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||'auto')===k}">${l}</button>`).join('')}</div>
+    <div class="sec"><h2 style="margin-bottom:12px">Profilo</h2><form data-f="profile" data-id="" novalidate>${I('pn','Nome',p.name,'maxlength="40" autocomplete="given-name"')}${I('pc','Corso o strumento',p.course,'maxlength="60"')}
+    <div class="fs">${Sel('pl','Percorso',p.level,[['Triennio','Triennio'],['Biennio','Biennio']])}${I('pf','CFA totali',p.cfa,'type="number" inputmode="numeric" min="1" max="400"')}</div>
+    ${I('pg','Obiettivo di studio settimanale (ore)',p.goal/60,'type="number" inputmode="decimal" min="0.5" max="100" step="0.5"')}${foot('Salva profilo')}</form></div>
+    <div class="sec"><h2>I tuoi dati</h2><p class="mute small" style="margin:6px 0 12px">Sono salvati solo in questo browser. Copia un backup per spostarli o conservarli.</p>${btn('copy','Copia backup')}
+    <form data-f="import" data-id="" novalidate style="margin-top:16px">${F('bk','Ripristina da un backup','<textarea id="bk" aria-describedby="bk-e" placeholder="Incolla qui il testo copiato" spellcheck="false"></textarea>')}<button class="b">Ripristina</button></form></div>
+    <div class="sec">${btn('wipe',S.example?'Svuota esempi e inizia':'Cancella tutto','t')}${btn('sample','Carica esempi','t')}</div>`}
+};
+let cur=null;
+const redraw=()=>{if(!cur)return;const h=sheets[cur.k](...cur.a);if(!h)return shut();const y=$('dlg').scrollTop;keep($('sheet'),()=>$('sheet').innerHTML=h);$('dlg').scrollTop=y};
+const show=(k,...a)=>{const h=sheets[k](...a);if(!h)return;cur={k,a};$('sheet').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('dt').focus()};
+const shut=()=>{cur=null;if($('dlg').open)$('dlg').close()};
+$('dlg').addEventListener('close',()=>{cur=null;document.body.append($('toast'))});
+$('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlg')&&!document.activeElement?.matches('#sheet input,#sheet textarea'))shut()});
+
+/* Errori in linea: mostra il messaggio e porta il focus sul primo campo sbagliato */
+const check=errs=>{
+  document.querySelectorAll('#sheet .err').forEach(p=>p.textContent='');document.querySelectorAll('#sheet [aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+  const bad=errs.filter(([,ok])=>!ok);bad.forEach(([id,,m])=>{$(id+'-e').textContent=m;$(id).setAttribute('aria-invalid','true')});
+  if(bad.length)$(bad[0][0]).focus();return!bad.length};
+const strictInt=(v,a,b)=>/^\d+$/.test(v.trim())&&+v>=a&&+v<=b;
+
+/* ========== Azioni ========== */
+const beginTimer=x=>{shut();commit(s=>s.timer={start:Date.now(),examId:x},'Timer avviato. Buono studio.',false)};
+const themes=[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']];
+const own=s=>{s.example=false};
+let armed=false;
+const acts={
+  theme(id){S.theme=id;save();paint();document.querySelectorAll('[data-act=theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))},
+  close:shut,undo(){const f=undoFn;undoFn=null;f?.()},settings(){armed=false;show('settings')},
+  exam:id=>show('exam',id),newExam:()=>show('editExam',''),editExam:id=>show('editExam',id),outcome:id=>show('outcome',id),
+  newBlock:d=>show('block','',d),block:id=>show('block',id),startPick:()=>show('pick'),start:beginTimer,
+  filter(id){filter=id;render()},day(id){day=id;render()},week(n){day=addD(day,+n);render()},
+  tick:id=>commit(s=>{const b=s.blocks.find(x=>x.id===id);if(b)b.done=!b.done}),
+  topic:(id,el)=>commit(()=>{const x=exam(el.dataset.ex)?.program.find(x=>x.id===id);if(x)x.done=!x.done}),
+  delTopic:(id,el)=>commit(()=>{const e=exam(el.dataset.ex);e.program=e.program.filter(x=>x.id!==id)},'Argomento eliminato'),
+  unpass:id=>commit(()=>Object.assign(exam(id),{passed:false,grade:null,lode:false}),'Esito annullato'),
+  delExam(id){shut();commit(s=>{s.exams=s.exams.filter(e=>e.id!==id);s.blocks.forEach(b=>{if(b.examId===id)b.examId=''});if(s.timer?.examId===id)s.timer.examId=''},'Esame eliminato')},
+  delBlock(id){shut();commit(s=>s.blocks=s.blocks.filter(b=>b.id!==id),'Sessione eliminata')},
+  stop(){const m=Math.floor((Date.now()-S.timer.start)/6e4),x=S.timer.examId,d=iso(new Date(S.timer.start));
+    if(m<1)return commit(s=>s.timer=null,'Meno di un minuto: sessione non registrata');
+    const k=Math.min(m,600);commit(s=>{s.timer=null;s.blocks.push({id:uid(),title:'Sessione con timer',examId:x,date:d,minutes:k,done:true})},m>600?'Timer molto lungo: registrate 10 ore. Puoi correggerle in Studio.':`Registrati ${dur(k)} di studio`)},
+  async copy(){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Backup copiato. Incollalo in una nota sicura.')}catch{$('bk').value=t;$('bk').focus();$('bk').select();toast('Copia automatica non riuscita: copia il testo selezionato.')}},
+  wipe(_,el){if(!armed){armed=true;el.textContent='Tocca ancora per confermare';return}armed=false;shut();commit(s=>{const p=s.profile;Object.assign(s,blank());if(p.name)s.profile.name=p.name},'Dati cancellati')},
+  sample(){shut();commit(s=>Object.assign(s,sample()),'Esempi caricati al posto dei tuoi dati')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act]?.(b.dataset.id,b)});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value;$('list').innerHTML=list()}
+  if(e.target.id==='tg'){S.target=+e.target.value;save();$('tgv').textContent=S.target;$('need').innerHTML=needTxt()}});
+document.addEventListener('submit',ev=>{
+  ev.preventDefault();const{f,id}=ev.target.dataset,v=i=>$(i)?.value.trim()??'';
+  const dateOk=i=>!$(i).validity.badInput&&(v(i)===''||isDate(v(i)));
+  if(f==='exam'){
+    const e=exam(id),ps=e?.passed;
+    const dup=S.exams.some(x=>x.id!==id&&x.name.toLowerCase()===v('en').toLowerCase());
+    if(!check([['en',v('en')&&!dup,dup?'Esiste già un esame con questo nome.':'Scrivi il nome dell’esame.'],['ec',strictInt(v('ec'),1,60),'Inserisci un numero intero tra 1 e 60.'],['ed',dateOk('ed')&&(!ps||(v('ed')&&v('ed')<=today())),ps?'Serve una data non futura.':'Inserisci una data valida.']]))return;
+    if(!e&&S.exams.length>=200)return toast('Hai raggiunto il limite di 200 esami.');
+    const o={name:v('en'),year:+v('ey'),cfa:+v('ec'),date:v('ed'),notes:v('eo')};if(!ps)o.type=v('et');
+    if(e)cur={k:'exam',a:[id]};else{shut();filter='tutti';q=''}
+    commit(s=>{own(s);if(e)Object.assign(exam(id),o);else s.exams.push({id:uid(),passed:false,grade:null,lode:false,program:[],...o})},e?'Esame aggiornato':'Esame aggiunto');
+  }
+  if(f==='outcome'){
+    const e=exam(id),vt=e.type==='voto',g=v('og'),l=vt&&$('ol').checked;
+    const errs=[['od',dateOk('od')&&v('od')&&v('od')<=today(),'Serve una data non futura.']];
+    if(vt){const ok=strictInt(g,18,30);errs.unshift(['og',ok,'Inserisci un voto intero tra 18 e 30.'],['ol',!ok||!l||+g===30,'La lode è possibile solo con 30.'])}
+    if(!check(errs))return;const d=v('od');shut();
+    commit(s=>{own(s);Object.assign(exam(id),{passed:true,grade:vt?+g:null,lode:l,date:d})},'Esito registrato');
+  }
+  if(f==='topic'){
+    const t=v('tp'),e=exam(id);if(!check([['tp',t&&e.program.length<40,t?'Massimo 40 argomenti per esame.':'Scrivi un brano o un argomento.']]))return;
+    commit(()=>e.program.push({id:uid(),text:t,done:false}));$('tp').focus();
+  }
+  if(f==='block'){
+    if(!check([['bt',v('bt'),'Scrivi cosa vuoi studiare.'],['bd',v('bd')&&dateOk('bd'),'Scegli un giorno valido.'],['bm',strictInt(v('bm'),1,600),'Inserisci tra 1 e 600 minuti.']]))return;
+    const o={title:v('bt'),examId:v('bx'),date:v('bd'),minutes:+v('bm')};shut();if(view==='studio')day=o.date;
+    commit(s=>{const b=s.blocks.find(x=>x.id===id);if(b)Object.assign(b,o);else s.blocks.push({id:uid(),done:false,...o})},id?'Sessione aggiornata':'Sessione aggiunta');
+  }
+  if(f==='pick')beginTimer(v('px'));
+  if(f==='profile'){
+    const h=Number(v('pg').replace(',','.'));
+    if(!check([['pf',strictInt(v('pf'),1,400),'Inserisci un numero tra 1 e 400.'],['pg',h>=.5&&h<=100,'Inserisci tra 0,5 e 100 ore.']]))return;
+    const o={name:v('pn'),course:v('pc'),level:v('pl'),cfa:+v('pf'),goal:Math.round(h*60)};shut();commit(s=>s.profile=o,'Profilo salvato');
+  }
+  if(f==='import'){
+    let n=null;try{n=norm(JSON.parse(v('bk')))}catch{}
+    if(!check([['bk',n,v('bk')?'Questo testo non è un backup valido.':'Incolla prima il testo del backup.']]))return;
+    shut();commit(s=>Object.assign(s,n),'Backup ripristinato');
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='pl')$('pf').value=e.target.value==='Biennio'?120:180});
+
+/* ========== Avvio ========== */
+const route=()=>{const h=location.hash.slice(1);view=views[h]?h:'oggi';if(view==='studio')day=today();render()};
+let seen=today();
+osDark.addEventListener?.('change',paint);
+const themeObs=new MutationObserver(()=>S&&paint());themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+addEventListener('hashchange',()=>{shut();route();scrollTo(0,0);$('main').focus({preventScroll:true})});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{S=norm(JSON.parse(e.newValue));render();if(cur?.k==='exam')redraw()}catch{}});
+setInterval(()=>{clock();if(seen!==today()){seen=today();render()}},1000);
+const hot=window.claude?.hot;
+const start=(d={})=>{
+  S=load();if(mem&&d.S)try{S=norm(d.S)}catch{}
+  save();route();if(d.day&&isDate(d.day)&&view==='studio'){day=d.day;render()}
+  if(d.cur&&sheets[d.cur.k]){show(d.cur.k,...d.cur.a);(d.f||[]).forEach(([i,x])=>{const e=$(i);if(e)typeof x==='boolean'?e.checked=x:e.value=x})}
+};
+hot?.snapshot?.(()=>({S:mem?S:null,day,cur,f:cur?[...document.querySelectorAll('#sheet :is(input,select,textarea)')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]):[]}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
