@@ -88,6 +88,7 @@ input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-col
 .done b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
 .tile{width:52px;height:52px;flex:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--fill);font:600 22px/1 var(--serif);font-variant-numeric:lining-nums;padding:0}
 .tile small{font:600 13px/1.1 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;color:var(--acc)}
+.tile.per{font-size:19px;color:inherit}
 .tile.g{border-radius:50%;background:var(--medal);color:var(--onmedal)}
 .tile.lode{box-shadow:0 0 0 2px var(--card),0 0 0 4px #c9a052}
 .tile.no{background:none;border:1.5px dashed var(--mute);color:var(--mute)}
@@ -147,6 +148,10 @@ dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{trans
 .sec{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
 .add{display:flex;gap:8px;margin-top:8px}
 #timer{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:auto;max-width:430px;background:#5f0921;color:#fff;border-radius:32px;padding:7px 7px 7px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 0 0 1px #f3d59455,0 12px 34px #1a040b55}
+audio{display:block;width:100%;height:44px;margin-top:8px}
+.pd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.pd label{flex:1;font-weight:500}.pd select{width:148px;flex:none}
+.rec{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:26px;padding:6px 6px 6px 18px}.rec i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:bl 1.2s infinite}.rec span{flex:1}@keyframes bl{50%{opacity:.25}}
+.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #timer[hidden]{display:none}#timer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 #timer b{font:600 23px/1 var(--serif);color:#f3d594}#timer .b{background:#f3d594;color:#3d0616}
 #toast{position:fixed;z-index:9;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px));margin:auto;max-width:430px;background:var(--ink);color:var(--bg);border-radius:22px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:10px;min-height:58px;font-size:15px;box-shadow:0 12px 34px #0005}
@@ -183,6 +188,16 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 const dec=(n,p=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:p,maximumFractionDigits:p});
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const when=s=>{const n=diff(s);return n===0?'oggi':n===1?'domani':n===-1?'ieri':n>0?`tra ${n} giorni`:`${-n} giorni fa`};
+/* Periodo senza giorno: 'AAAA-MM' oppure 'AAAA-inv|est|aut' */
+const SES={inv:['invernale','01','03','gen–mar'],est:['estiva','06','07','giu–lug'],aut:['autunnale','09','10','set–ott']};
+const isPer=s=>typeof s==='string'&&/^20\d\d-(0[1-9]|1[0-2]|inv|est|aut)$/.test(s);
+const perM=(s,i)=>{const[y,k]=s.split('-');return y+'-'+(SES[k]?SES[k][i]:k)};
+const perEnd=s=>{const[y,m]=perM(s,2).split('-').map(Number);return iso(new Date(y,m,0))};
+const perName=s=>{const[y,k]=s.split('-');return SES[k]?`sessione ${SES[k][0]} ${y}`:fmt(s+'-01',{month:'long',year:'numeric'})};
+const perOpts=cur=>{const t=today(),y=+t.slice(0,4),o=(v,l)=>`<option value="${v}" ${v===cur?'selected':''}>${l}</option>`;
+  const ss=[0,1,2,3].flatMap(i=>Object.keys(SES).map(k=>y+i+'-'+k)).filter(v=>perEnd(v)>=t),ms=[...Array(18)].map((_,i)=>iso(new Date(y,+t.slice(5,7)-1+i,1)).slice(0,7));
+  if(isPer(cur)&&!ss.includes(cur)&&!ms.includes(cur))(SES[cur.slice(5)]?ss:ms).unshift(cur);
+  return`<optgroup label="Solo la sessione">${ss.map(v=>o(v,`${cap(perName(v))} (${SES[v.slice(5)][3]})`)).join('')}</optgroup><optgroup label="Solo il mese">${ms.map(v=>o(v,cap(perName(v)))).join('')}</optgroup>`};
 const monday=s=>addD(s,-((D(s).getDay()+6)%7));
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
 const int=(v,a,b,d)=>{const n=Math.round(Number(v));return v!==null&&v!==''&&Number.isFinite(n)&&n>=a&&n<=b?n:d};
@@ -205,14 +220,16 @@ const sample=()=>{
       E('Informatica musicale',1,3,id(-300)),E('Teoria e tecniche dell’armonia I',1,9,ok(-196,28)),E('Letteratura dello strumento I',1,3,ok(-190,29)),
       E('Esercitazioni corali',1,3,id(-186)),E('Musica da camera I',1,6,ok(-180,30)),E('Prassi esecutive e repertori: Pianoforte I',1,21,ok(-172,30,true)),
       E('Ear training II',2,6,ok(-85,28)),st,ar,pr,
-      E('Musica da camera II',2,6),E('Lettura della partitura',2,6),E('Letteratura dello strumento II',2,3),E('Pratica dell’accompagnamento',2,3),
+      E('Musica da camera II',2,6,{per:addD(t,80).slice(0,7)}),E('Lettura della partitura',2,6),E('Letteratura dello strumento II',2,3),E('Pratica dell’accompagnamento',2,3),
       E('Prassi esecutive e repertori: Pianoforte III',3,21),E('Analisi delle forme compositive',3,9),E('Musica da camera III',3,6),E('Metodologia dell’insegnamento strumentale',3,6),
       E('Acustica musicale',3,3),E('Diritto e legislazione dello spettacolo',3,3,{type:'idoneita'}),E('Attività a scelta',3,6,{type:'idoneita'}),E('Prova finale',3,6,{type:'idoneita'})],
     blocks:[B('Studi op. 10, tempo lento',pr,-6,90,true),B('Corale a quattro parti',ar,-5,60,true),B('Ripasso Beethoven',st,-4,75,true),B('Sonata op. 31, primo tempo',pr,-3,120,true),B('Accordi alterati',ar,-2,45,true),B('Schubert, ascolti guidati',st,-1,60,true),
       B('Preludio e fuga a mani separate',pr,0,60,true),B('Verdi: Rigoletto, Trovatore, Traviata',st,0,75,false),B('Basso dato, due esercizi',ar,0,45,false),
-      B('Wagner: Leitmotiv e Tristano',st,1,90,false),B('Sonata op. 31, secondo tempo',pr,2,90,false),B('Simulazione orale',st,4,60,false)]};
+      B('Wagner: Leitmotiv e Tristano',st,1,90,false),B('Sonata op. 31, secondo tempo',pr,2,90,false),B('Simulazione orale',st,4,60,false)],
+    diary:[{id:uid(),date:addD(t,-1),kind:'lezione',examId:pr.id,text:'Nello Studio lento il basso copre il canto: alleggerire la sinistra e tenere il legato con le dita, non con il pedale.',next:'Studio op. 10, solo mano sinistra, piano',audio:[]},
+      {id:uid(),date:addD(t,-3),kind:'sessione',examId:pr.id,text:'Il primo tempo della Sonata regge a tempo, ma lo sviluppo perde precisione quando sono stanco.',next:'Sviluppo della Sonata, a metà tempo',audio:[]}]};
 };
-const blank=()=>({v:1,example:false,timer:null,target:105,profile:{name:'',course:'',level:'Triennio',cfa:180,goal:600},exams:[],blocks:[]});
+const blank=()=>({v:1,example:false,timer:null,target:105,profile:{name:'',course:'',level:'Triennio',cfa:180,goal:600},exams:[],blocks:[],diary:[]});
 
 /* ========== Store: ogni dato letto viene ripulito, mai fidarsi ========== */
 const bgs=[['onde','Onde','#3d3431'],['neutro','Ventagli','#2b2725'],['velluto','Velluto','#6f0b28']]; // id salvato, nome, colore della barra
@@ -225,13 +242,16 @@ const norm=r=>{
   const exams=r.exams.filter(e=>e&&txt(e.name,100)).slice(0,200).map(e=>{
     const type=e.type==='idoneita'?'idoneita':'voto',grade=type==='voto'?int(e.grade,18,30,null):null;
     const date=isDate(e.date)?e.date:'',passed=!!e.passed&&(type==='idoneita'||grade!==null);
-    return{id:id(e.id),name:txt(e.name,100),year:int(e.year,1,3,1),cfa:int(e.cfa,1,60,1),type,date,passed,prep:!passed&&!!e.prep,grade:passed?grade:null,lode:passed&&grade===30&&!!e.lode,notes:txt(e.notes,1000),
+    return{id:id(e.id),name:txt(e.name,100),year:int(e.year,1,3,1),cfa:int(e.cfa,1,60,1),type,date,per:!passed&&!date&&isPer(e.per)?e.per:'',passed,prep:!passed&&!!e.prep,grade:passed?grade:null,lode:passed&&grade===30&&!!e.lode,notes:txt(e.notes,1000),
       program:(Array.isArray(e.program)?e.program:[]).filter(x=>x&&txt(x.text,140)).slice(0,40).map(x=>({id:id(x.id),text:txt(x.text,140),done:!!x.done}))}});
   const has=i=>exams.some(e=>e.id===i)?i:'';
-  const blocks=r.blocks.filter(b=>b&&txt(b.title,100)&&isDate(b.date)).slice(0,5000).map(b=>({id:id(b.id),title:txt(b.title,100),examId:has(b.examId),date:b.date,minutes:int(b.minutes,1,600,30),done:!!b.done}));
+  const blocks=r.blocks.filter(b=>b&&txt(b.title,100)&&isDate(b.date)).slice(0,5000).map(b=>({id:id(b.id),title:txt(b.title,100),examId:has(b.examId),date:b.date,minutes:int(b.minutes,1,600,30),done:!!b.done,plan:!!b.plan}));
+  const diary=(Array.isArray(r.diary)?r.diary:[]).filter(d=>d&&isDate(d.date)).slice(0,3000).map(d=>({id:id(d.id),date:d.date,kind:d.kind==='lezione'?'lezione':'sessione',examId:has(d.examId),text:txt(d.text,4000),next:txt(d.next,200),
+    audio:(Array.isArray(d.audio)?d.audio:[]).filter(a=>a&&txt(a.id,40)).slice(0,5).map(a=>({id:id(a.id),name:txt(a.name,120)||'Audio',type:/^audio\/[\w.+-]{1,40}$/.test(a.type)?a.type:'audio/mp4',size:int(a.size,0,1e9,0),secs:int(a.secs,0,1e5,0)}))}));
+  const avail=Array.isArray(r.avail)&&r.avail.length===7?r.avail.map(x=>int(x,0,480,0)):null;
   const tm=r.timer&&Number.isFinite(r.timer.start)&&r.timer.start<=Date.now()?{start:r.timer.start,examId:has(r.timer.examId)}:null;
   return{v:1,example:!!r.example,bg:bgs.some(b=>b[0]===r.bg)?r.bg:'onde',theme:['light','dark'].includes(r.theme)?r.theme:'auto',timer:tm,target:int(r.target,66,110,105),
-    profile:{name:txt(p.name,40),course:txt(p.course,60),level:p.level==='Biennio'?'Biennio':'Triennio',cfa:int(p.cfa,1,400,180),goal:int(p.goal,30,6000,600)},exams,blocks};
+    profile:{name:txt(p.name,40),course:txt(p.course,60),level:p.level==='Biennio'?'Biennio':'Triennio',cfa:int(p.cfa,1,400,180),goal:int(p.goal,30,6000,600)},exams,blocks,diary,avail};
 };
 const load=()=>{
   let raw=null;
@@ -239,6 +259,13 @@ const load=()=>{
   if(raw)try{return norm(JSON.parse(raw))}catch{try{localStorage.setItem(KEY+'-danneggiato',raw)}catch{}}
   return sample();
 };
+/* I file audio stanno in IndexedDB; nello stato restano solo i riferimenti */
+const idb=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('conservatorio-audio',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onerror=()=>no(r.error);
+  r.onsuccess=()=>{const db=r.result,t=db.transaction('a',mode),x=fn(t.objectStore('a'));t.oncomplete=()=>{db.close();ok(x?.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
+/* All'avvio toglie gli audio senza più una nota. Mai se i dati erano illeggibili */
+const sweep=()=>{try{if(mem||localStorage.getItem(KEY+'-danneggiato'))return}catch{return}
+  idb('readonly',s=>s.getAllKeys()).then(k=>{const ok=new Set(S.diary.flatMap(d=>d.audio.map(a=>a.id))),x=k.filter(i=>!ok.has(i));if(x.length)return idb('readwrite',s=>{x.forEach(i=>s.delete(i))})}).catch(()=>{})};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));mem=false}catch{if(!mem){mem=true;return false}}return true};
 /* Ogni modifica passa da qui: salva, ridisegna, e offre Annulla se c'è un messaggio */
 const commit=(fn,msg,undo=true)=>{
@@ -254,7 +281,30 @@ const passed=()=>S.exams.filter(e=>e.passed).sort((a,b)=>a.year-b.year||a.date.l
 const graded=()=>S.exams.filter(e=>e.passed&&e.type==='voto');
 const avg=()=>{const g=graded(),c=sum(g,e=>e.cfa);return c?sum(g,e=>e.cfa*e.grade)/c:null};
 const cfaOk=()=>sum(S.exams.filter(e=>e.passed),e=>e.cfa);
-const upcoming=()=>S.exams.filter(e=>!e.passed&&e.date).sort((a,b)=>a.date.localeCompare(b.date));
+/* Un periodo viene dopo i giorni certi del suo primo mese utile; è scaduto solo quando finisce */
+const isLate=e=>(e.date||perEnd(e.per))<today();
+const ord=e=>{if(e.date)return e.date;if(!e.per)return'9';const m=perM(e.per,1),n=today().slice(0,7);return(!isLate(e)&&m<n?n:m)+'-32'};
+const upcoming=()=>S.exams.filter(e=>!e.passed&&(e.date||e.per)).sort((a,b)=>ord(a).localeCompare(ord(b)));
+const diary=()=>S.diary.map((d,i)=>[d,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[1]-a[1]).map(x=>x[0]);
+const nextOf=i=>i&&diary().find(d=>d.examId===i&&d.next)?.next||'';
+
+/* ========== Piano della settimana ========== */
+const avail=()=>S.avail||[1,1,1,1,1,1,0].map(x=>x*Math.min(480,Math.max(30,Math.round(S.profile.goal/180)*30)));
+/* Peso: più vicino è l'esame e più CFA vale, più tempo riceve. La radice evita che uno solo prenda tutto */
+const daysTo=(e,d)=>e.date?Math.round((D(e.date)-D(d))/864e5):e.per?Math.max(14,Math.round((D(perM(e.per,1)+'-01')-D(d))/864e5)):100;
+const weight=(e,d)=>{const n=daysTo(e,d);return(n<=7?4:n<=14?3:n<=30?2:n<=60?1.4:n<=120?1:.6)*Math.sqrt(e.cfa)};
+const makePlan=(ds,av,ids)=>{
+  const ex=ids.map(exam).filter(Boolean),got={},k={},out=[];
+  ds.forEach((d,i)=>{
+    let left=Math.floor((av[i]-sum(S.blocks.filter(b=>b.date===d&&(b.done||!b.plan)),b=>b.minutes))/15)*15;const m=new Map();
+    while(left>=15){
+      const step=left>=90?60:left,can=ex.filter(e=>!e.date||e.date>d);if(!can.length)break;
+      const sc=e=>weight(e,d)/((got[e.id]||0)+step)*(m.has(e.id)?.5:1),e=can.reduce((a,b)=>sc(b)>sc(a)?b:a);
+      got[e.id]=(got[e.id]||0)+step;m.set(e.id,(m.get(e.id)||0)+step);left-=step}
+    m.forEach((minutes,id)=>{const e=exam(id),r=nextOf(id),tp=e.program.filter(x=>!x.done);let title;
+      if(k[id]===undefined&&r){k[id]=0;title='Riparti da: '+r}else{k[id]??=0;title=tp.length?tp[k[id]++%tp.length].text:e.name}
+      out.push({date:d,examId:id,title:title.slice(0,100),minutes})})});
+  return out};
 const voto=e=>e.type==='idoneita'?'Idoneo':e.grade+(e.lode?' e lode':'');
 const need=()=>{ // media richiesta sugli esami con voto rimanenti per arrivare all'obiettivo
   const g=graded(),c=sum(g,e=>e.cfa),r=sum(S.exams.filter(e=>!e.passed&&e.type==='voto'),e=>e.cfa);
@@ -283,34 +333,37 @@ const top=(t,sub,tools='')=>`<header class="top"><div><h1>${t}</h1>${sub?`<p>${s
 <button class="ico" data-act="settings" data-id="" aria-label="Impostazioni">${svg('<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>')}</button></div></header>`;
 const page=(stage,body)=>`<section class="stage">${stage}</section><div class="sheetup">${body}</div>`;
 const empty=(t,p,b='')=>`<div class="empty"><b>${t}</b>${p}<br>${b}</div>`;
-const blockRow=b=>`<li class="row ${b.done?'done':''}">${chk('tick',b.id,b.done,'Completato: '+b.title)}<button class="go" data-act="block" data-id="${b.id}"><b>${esc(b.title)}</b><span>${dur(b.minutes)}, ${exam(b.examId)?esc(exam(b.examId).name):'studio libero'}</span></button></li>`;
+const blockRow=b=>`<li class="row ${b.done?'done':''}">${chk('tick',b.id,b.done,'Completato: '+b.title)}<button class="go" data-act="block" data-id="${b.id}"><b>${esc(b.title)}</b><span>${dur(b.minutes)}${exam(b.examId)?.name===b.title?'':', '+(exam(b.examId)?esc(exam(b.examId).name):'studio libero')}</span></button></li>`;
 const dayTile=d=>`<span class="tile" aria-hidden="true"><small>${fmt(d,{month:'short'})}</small>${D(d).getDate()}</span>`;
+const perTile=s=>{const[y,k]=s.split('-');return`<small>${y}</small>${SES[k]?k:fmt(s+'-01',{month:'short'})}`};
+const whenTile=e=>e.date?dayTile(e.date):`<span class="tile per" aria-hidden="true">${perTile(e.per)}</span>`;
 const examRow=e=>{
-  const p=e.program,late=!e.passed&&e.date&&diff(e.date)<0;
+  const p=e.program,late=!e.passed&&(e.date||e.per)&&isLate(e);
   const tile=e.passed?`<span class="tile g ${e.lode?'lode':''}">${e.type==='idoneita'?tickIco+'<span class="sr">Idoneo</span>':e.grade+(e.lode?'<span class="sr"> e lode</span>':'')}</span>`
-    :e.date?dayTile(e.date):`<button class="tile no" data-act="editExam" data-id="${e.id}" aria-label="Fissa la data di ${esc(e.name)}">${plus}</button>`;
-  const sub=[e.cfa+' CFA',e.passed?(e.lode?'con lode, ':'')+(e.date?fmt(e.date,{day:'numeric',month:'short',year:'numeric'}):'data da aggiungere'):late?'da registrare':e.date?when(e.date):e.prep?'in preparazione':'senza data',!e.passed&&p.length?`${p.filter(x=>x.done).length} di ${p.length} pronti`:''].filter(Boolean).join(', ');
+    :e.date?dayTile(e.date):e.per?`<button class="tile per" data-act="editExam" data-id="${e.id}" aria-label="Fissa il giorno di ${esc(e.name)}">${perTile(e.per)}</button>`:`<button class="tile no" data-act="editExam" data-id="${e.id}" aria-label="Fissa la data di ${esc(e.name)}">${plus}</button>`;
+  const sub=[e.cfa+' CFA',e.passed?(e.lode?'con lode, ':'')+(e.date?fmt(e.date,{day:'numeric',month:'short',year:'numeric'}):'data da aggiungere'):late?'da registrare':e.date?when(e.date):e.per?perName(e.per)+(e.prep?', in preparazione':''):e.prep?'in preparazione':'senza data',!e.passed&&p.length?`${p.filter(x=>x.done).length} di ${p.length} pronti`:''].filter(Boolean).join(', ');
   return`<li class="row">${tile}<button class="go" data-act="exam" data-id="${e.id}"><b>${esc(e.name)}</b><span>${sub}</span></button></li>`};
 
 /* ========== Viste ========== */
-let view='oggi',filter='tutti',q='',day=today();
+const diaryRow=d=>`<li class="row">${dayTile(d.date)}<button class="go" data-act="entry" data-id="${d.id}"><b class="clip">${esc(d.text||(d.audio.length?'Audio da riassumere':d.next))}</b><span>${[d.kind==='lezione'?'Lezione':'Sessione',esc(exam(d.examId)?.name||''),d.audio.length?(d.audio.length>1?d.audio.length+' audio':'con audio'):''].filter(Boolean).join(', ')}</span>${d.next&&(d.text||d.audio.length)?`<span>Riparti da: ${esc(d.next)}</span>`:''}</button></li>`;
+let allDiary=false,view='oggi',filter='tutti',q='',day=today(),allNext=false;
 const views={
   oggi(){
-    const t=today(),up=upcoming(),nx=up.find(e=>e.date>=t),late=up.filter(e=>e.date<t),bl=S.blocks.filter(b=>b.date===t),left=bl.filter(b=>!b.done);
-    const other=up.filter(e=>e.date>=t&&e!==nx),und=S.exams.filter(e=>!e.passed&&!e.date).length;
-    const n=nx&&diff(nx.date),dn=nx&&nx.program.filter(x=>x.done).length;
+    const t=today(),up=upcoming(),nx=up.find(e=>!isLate(e)),late=up.filter(isLate),bl=S.blocks.filter(b=>b.date===t),left=bl.filter(b=>!b.done);
+    const other=up.filter(e=>!isLate(e)&&e!==nx),und=S.exams.filter(e=>!e.passed&&!e.date&&!e.per).length;
+    const n=nx?.date?diff(nx.date):null,dn=nx&&nx.program.filter(x=>x.done).length;
     return page(top(`<span class="day">${cap(fmt(t,{weekday:'long',day:'numeric',month:'long'}))}</span>`)+
     (nx?`<p>Prossimo esame</p><h2>${esc(nx.name)}</h2>
-      <div class="cnt">${n?`<b>${n}</b>`:''}<span><strong>${n===0?'È oggi':n===1?'giorno':'giorni'}</strong>${n?fmt(nx.date,{weekday:'long',day:'numeric',month:'long'}):'In bocca al lupo'}</span></div>
+      <div class="cnt">${nx.per?`<span><strong>${cap(perName(nx.per))}</strong>Giorno da fissare</span>`:n?`<b>${n}</b>`:''}${nx.per?'':`<span><strong>${n===0?'È oggi':n===1?'giorno':'giorni'}</strong>${n?fmt(nx.date,{weekday:'long',day:'numeric',month:'long'}):'In bocca al lupo'}</span>`}</div>
       ${nx.program.length?progStaff(nx.program):''}
-      <p class="small">${nx.program.length?`${dn} ${dn===1?'argomento pronto':'argomenti pronti'} su ${nx.program.length}: sono le note piene.`:'<br>Aggiungi il programma per seguire la preparazione.'}</p>
+      <p class="small">${nx.program.length?`${dn} ${dn===1?'argomento pronto':'argomenti pronti'} su ${nx.program.length}: sono le note piene.`:'<br>Aggiungi il programma per seguire la preparazione.'}</p>${nextOf(nx.id)?`<p class="small" style="margin-top:6px">Riparti da: ${esc(nextOf(nx.id))}</p>`:''}
       <div class="act">${S.timer?'':btn('start','Studia ora','p',nx.id)}${btn('exam','Programma','',nx.id)}</div>`
-    :`<h2>${S.exams.length?'Nessun esame in calendario':'Il tuo piano parte da qui'}</h2><p style="margin-top:8px">${S.exams.length?'Fissa la data di un esame per vedere quanto manca.':'Aggiungi il primo esame del tuo piano di studi.'}</p>
+    :`<h2>${S.exams.length?'Nessun esame in calendario':'Il tuo piano parte da qui'}</h2><p style="margin-top:8px">${S.exams.length?'Indica il giorno, il mese o la sessione di un esame.':'Aggiungi il primo esame del tuo piano di studi.'}</p>
       <div class="act">${S.exams.length?'<a class="b p" href="#esami">Vai agli esami</a>':btn('newExam','Aggiungi esame','p')+btn('sample','Carica esempi')}</div>`),
     `<div class="two"><section class="card"><div class="head"><h2>Da studiare oggi</h2>${btn('newBlock','Aggiungi','t',t)}</div>
       ${bl.length?`<ul>${bl.sort((a,b)=>a.done-b.done).map(blockRow).join('')}</ul><p class="mute small" style="padding:8px 0 4px">${left.length?`Restano ${dur(sum(left,b=>b.minutes))}`:'Tutto fatto per oggi'}</p>`:empty('Giornata libera','Aggiungi una sessione, anche breve.')}</section>
     <section class="card"><div class="head"><h2>In arrivo</h2>${und?`<a class="b t" style="font-size:15px" href="#esami">${und} senza data</a>`:''}</div>
-      ${late.length||other.length?`<ul>${late.map(e=>`<li class="row">${dayTile(e.date)}<button class="go" data-act="outcome" data-id="${e.id}"><b>${esc(e.name)}</b><span style="color:var(--acc);font-weight:600">Registra l’esito</span></button></li>`).join('')}${other.slice(0,4).map(examRow).join('')}</ul>`:'<p class="mute" style="padding-bottom:8px">Nessun altro esame con una data.</p>'}</section></div>`+
+      ${late.length||other.length?`<ul>${late.map(e=>`<li class="row">${whenTile(e)}<button class="go" data-act="outcome" data-id="${e.id}"><b>${esc(e.name)}</b><span style="color:var(--acc);font-weight:600">Registra l’esito</span></button></li>`).join('')}${(allNext?other:other.slice(0,4)).map(examRow).join('')}</ul>${other.length>4?btn('allNext',allNext?'Mostra meno':`Mostra tutti (${other.length})`,'','',`aria-expanded="${allNext}" style="width:100%;margin:12px 0 4px"`):''}`:'<p class="mute" style="padding-bottom:8px">Nessun altro esame con una data.</p>'}</section></div>`+
     (S.example?`<p class="mute small" style="margin-top:18px;text-align:center">Dati di esempio, non il piano ufficiale.<br>${btn('settings','Inizia con i tuoi','t')}</p>`:''));
   },
   esami(){
@@ -330,8 +383,10 @@ const views={
       <div class="wk"><h2>${m===monday(t)?'Questa settimana':fmt(m,{day:'numeric',month:'short'})+' – '+fmt(ds[6],{day:'numeric',month:'short'})}</h2><p class="small">${dur(dn)} su ${dur(S.profile.goal)}</p></div>
       <button class="ico" data-act="week" data-id="7" aria-label="Settimana successiva">${svg('<path d="M9.500 6l6 6-6 6"/>')}</button></div>
       <div class="week">${ds.map(d=>{const[a,b]=T(d);return`<button data-act="day" data-id="${d}" aria-pressed="${d===day}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}: ${dur(a)} fatti, ${dur(b)} da fare"><span class="col">${b?`<i class="pl" style="height:${Math.max(8,b/mx*94)}px"></i>`:''}${a?`<i style="height:${Math.max(8,a/mx*94)}px"></i>`:''}</span><span class="${d===t?'now':''}">${fmt(d,{weekday:'short'})}</span><b class="${d===t?'now':''}">${D(d).getDate()}</b></button>`}).join('')}</div>
-      <p class="small" style="margin-top:10px;text-align:center">Barra piena: studiato. Contorno: da fare.</p>`,
+      <p class="small" style="margin-top:10px;text-align:center">Barra piena: studiato. Contorno: da fare.</p>
+      <div class="act" style="justify-content:center">${btn('plan','Crea il piano della settimana','p','','style="flex:0 1 auto"')}</div>`,
     `<div class="two"><section class="card"><div class="head"><h2>${cap(fmt(day,{weekday:'long',day:'numeric',month:'long'}))}</h2>${btn('newBlock','Aggiungi','t',day)}</div>${bl.length?`<ul>${bl.sort((a,b)=>a.done-b.done).map(blockRow).join('')}</ul>`:empty('Niente in programma','Pianifica una sessione per questo giorno.')}</section>
+    <section class="card"><div class="head"><h2>Diario</h2>${btn('entry','Scrivi','t')}</div>${S.diary.length?`<ul>${(allDiary?diary():diary().slice(0,3)).map(diaryRow).join('')}</ul>${S.diary.length>3?btn('allDiary',allDiary?'Mostra meno':`Mostra tutto (${S.diary.length})`,'','',`aria-expanded="${allDiary}" style="width:100%;margin:12px 0 4px"`):''}`:empty('Com’è andata oggi?','Racconta a voce una sessione o allega l’audio di una lezione.')}</section>
     <section class="card"><div class="head"><h2>Tempo per esame</h2></div>${rows.length?`<div class="stack" style="padding-bottom:8px">${rows.map(([i,v])=>`<div><div style="display:flex;gap:12px;justify-content:space-between"><span>${esc(exam(i)?.name||'Studio libero')}</span><span class="mute num" style="flex:none">${dur(v)}</span></div><div class="pb"><i style="width:${v/rows[0][1]*100}%"></i></div></div>`).join('')}</div>`:'<p class="mute" style="padding-bottom:8px">Completa una sessione per vedere dove va il tuo tempo.</p>'}</section></div>`);
   },
   carriera(){
@@ -357,7 +412,7 @@ const list=()=>{
   if(!S.exams.length)return`<div class="card">${empty('Nessun esame','Inserisci gli esami del tuo piano di studi.',btn('newExam','Aggiungi esame','p'))}</div>`;
   const l=S.exams.filter(e=>(filter==='tutti'||(filter==='ok')===e.passed)&&e.name.toLowerCase().replace(/’/g,"'").includes(q.trim().toLowerCase().replace(/’/g,"'")));
   if(!l.length)return`<div class="card">${empty('Nessun risultato','Prova con un’altra parola o un altro filtro.')}</div>`;
-  return[1,2,3].map(y=>{const g=l.filter(e=>e.year===y).sort((a,b)=>a.passed-b.passed||(a.date||'9').localeCompare(b.date||'9')||!!b.prep-!!a.prep);
+  return[1,2,3].map(y=>{const g=l.filter(e=>e.year===y).sort((a,b)=>a.passed-b.passed||(a.passed?0:ord(a).localeCompare(ord(b)))||(a.date||'9').localeCompare(b.date||'9')||!!b.prep-!!a.prep);
     return g.length?`<section class="grp"><h2>${y}° anno</h2><div class="card"><ul>${g.map(examRow).join('')}</ul></div></section>`:''}).join('');
 };
 
@@ -392,8 +447,9 @@ const foot=(l,x='')=>`<div class="act2">${x}<button class="b p">${l}</button></d
 const sheets={
   exam(id){const e=exam(id);if(!e)return'';const k=e.program.filter(x=>x.done).length;
     return title(esc(e.name))+`<p class="mute">${e.year}° anno, ${e.cfa} CFA${e.type==='idoneita'?', idoneità':''}</p>
-    <p style="margin-top:8px;font-weight:600">${e.passed?`${voto(e)}${e.date?', '+fmt(e.date,{day:'numeric',month:'long',year:'numeric'}):', data da aggiungere'}`:e.date?`${cap(fmt(e.date,{weekday:'long',day:'numeric',month:'long'}))}, ${when(e.date)}`:e.prep?'In preparazione, data da fissare':'Data da fissare'}</p>
+    <p style="margin-top:8px;font-weight:600">${e.passed?`${voto(e)}${e.date?', '+fmt(e.date,{day:'numeric',month:'long',year:'numeric'}):', data da aggiungere'}`:e.date?`${cap(fmt(e.date,{weekday:'long',day:'numeric',month:'long'}))}, ${when(e.date)}`:e.per?cap(perName(e.per))+', giorno da fissare':e.prep?'In preparazione, data da fissare':'Data da fissare'}</p>
     ${e.notes?`<p style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.notes)}</p>`:''}
+    ${!e.passed&&nextOf(id)?`<p style="margin-top:10px"><b>Riparti da:</b> ${esc(nextOf(id))}</p>`:''}
     <div class="act2">${btn('outcome',e.passed?'Modifica esito':'Registra esito',e.passed?'':'p',id)}${e.passed||S.timer?'':btn('start','Studia ora','',id)}${btn('editExam','Modifica','',id)}</div>
     <div class="sec"><h2>Programma${e.program.length?` <span class="mute num" style="font-weight:400">${k} di ${e.program.length}</span>`:''}</h2>
     ${e.program.length?`<ul>${e.program.map(x=>`<li class="row ${x.done?'done':''}">${chk('topic',x.id,x.done,'Pronto: '+x.text,`data-ex="${id}"`)}<span class="go"><b style="font-weight:500">${esc(x.text)}</b></span><button class="ico" style="background:none" data-act="delTopic" data-id="${x.id}" data-ex="${id}" aria-label="Elimina ${esc(x.text)}">${xIco}</button></li>`).join('')}</ul>`:'<p class="mute" style="margin:6px 0">Aggiungi brani e argomenti, poi spuntali quando sono pronti.</p>'}
@@ -403,7 +459,7 @@ const sheets={
     return title(id?'Modifica esame':'Nuovo esame')+`<form data-f="exam" data-id="${id||''}" novalidate>${I('en','Nome',e.name,'maxlength="100" autocomplete="off"')}
     <div class="fs">${Sel('ey','Anno',e.year,[[1,'1° anno'],[2,'2° anno'],[3,'3° anno']])}${I('ec','CFA',e.cfa,'type="number" inputmode="numeric" min="1" max="60"')}</div>
     ${e.passed?'':Sel('et','Valutazione',e.type,[['voto','Voto in trentesimi'],['idoneita','Idoneità, non fa media']])}
-    ${I('ed',e.passed?'Data dell’esame':'Data (se la conosci)',e.date,'type="date"')}
+    ${e.passed?I('ed','Data dell’esame',e.date,'type="date"'):F('ew','Quando',`<select id="ew" aria-describedby="ew-e"><option value="">Non lo so ancora</option><option value="giorno" ${e.date?'selected':''}>Giorno preciso</option>${perOpts(e.per)}</select>`)+`<div id="edw" ${e.date?'':'hidden'}>${I('ed','Giorno',e.date,'type="date"')}</div>`}
     ${e.passed?'':`<div class="f in"><label><input id="ep" type="checkbox" ${e.prep?'checked':''}>Lo sto preparando</label></div>`}
     ${F('eo','Note',`<textarea id="eo" maxlength="1000">${esc(e.notes)}</textarea>`)}${foot(id?'Salva':'Aggiungi esame')}</form>`},
   outcome(id){const e=exam(id);if(!e)return'';const v=e.type==='voto';
@@ -421,16 +477,67 @@ const sheets={
     <div class="sec"><h2 style="margin-bottom:12px">Profilo</h2><form data-f="profile" data-id="" novalidate>${I('pn','Nome',p.name,'maxlength="40" autocomplete="given-name"')}${I('pc','Corso o strumento',p.course,'maxlength="60"')}
     <div class="fs">${Sel('pl','Percorso',p.level,[['Triennio','Triennio'],['Biennio','Biennio']])}${I('pf','CFA totali',p.cfa,'type="number" inputmode="numeric" min="1" max="400"')}</div>
     ${I('pg','Obiettivo di studio settimanale (ore)',p.goal/60,'type="number" inputmode="decimal" min="0.5" max="100" step="0.5"')}${foot('Salva profilo')}</form></div>
-    <div class="sec"><h2>I tuoi dati</h2><p class="mute small" style="margin:6px 0 12px">Sono salvati solo in questo browser. Copia un backup per spostarli o conservarli.</p>${btn('copy','Copia backup')}
+    <div class="sec"><h2>I tuoi dati</h2><p class="mute small" style="margin:6px 0 12px">Sono salvati solo in questo browser. Copia un backup per spostarli o conservarli: gli audio del diario non sono inclusi.</p>${btn('copy','Copia backup')}
     <form data-f="import" data-id="" novalidate style="margin-top:16px">${F('bk','Ripristina da un backup','<textarea id="bk" aria-describedby="bk-e" placeholder="Incolla qui il testo copiato" spellcheck="false"></textarea>')}<button class="b">Ripristina</button></form></div>
     <div class="sec">${btn('wipe',S.example?'Svuota esempi e inizia':'Cancella tutto','t')}${btn('sample','Carica esempi','t')}</div>`}
 };
 let cur=null;
+/* ========== Diario: audio e sintesi ========== */
+let draft={audio:[]},rec=null,pl=null;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const size=b=>b>=1e6?dec(b/1e6)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+const tb=(a,l,c='',id='',x='')=>btn(a,l,c,id,'type="button" '+x);
+const aiOk=()=>!rec&&draft.audio.some(a=>a.blob);
+const auHtml=()=>`${draft.audio.map(a=>`<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;overflow-wrap:anywhere"><b style="font-weight:600">${esc(a.name)}</b> <span class="mute small">${a.secs?mmss(a.secs):size(a.size)}</span></span><button type="button" class="ico" style="background:none" data-act="delAudio" data-id="${a.id}" aria-label="Togli ${esc(a.name)}">${xIco}</button></div>${a.url?`<audio controls preload="metadata" src="${a.url}"></audio>`:a.lost?'<p class="mute small">Questo audio non è su questo dispositivo.</p>':''}</div>`).join('')}
+  ${rec?`<div class="rec"><i></i><b class="num" data-rec>${mmss((Date.now()-rec.start)/1e3)}</b><span>Ti ascolto</span>${tb('recStop','Fine','p')}</div>`
+    :`<div class="act2" style="margin-top:0">${tb('recStart','Registra')}${tb('attach','Allega audio')}</div><input id="af" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus" hidden>`}
+  <div class="act2" style="margin-top:10px">${tb('ai','Fai scrivere la nota all’AI',aiOk()&&!draft.asked?'p':'',"",aiOk()?'':'aria-disabled="true" aria-describedby="aih" style="opacity:.6"')}</div>${aiOk()?'':`<p id="aih" class="mute small" style="margin-top:8px;text-align:center">${rec?'Tocca Fine quando hai finito di parlare.':'Prima registra o allega un audio.'}</p>`}
+  ${draft.asked?`<div style="margin-top:14px">${draft.msg?`<p class="small" style="margin-bottom:8px">${draft.msg}</p>`:''}<ol class="small" style="padding-left:20px;line-height:1.5"><li>Nella chat dell’AI controlla che ci sia l’audio${draft.copied?', incolla la richiesta (è già copiata)':', incolla la richiesta qui sotto'} e invia.</li><li>Copia la risposta e torna qui.</li></ol>${draft.copied?'':`<textarea readonly aria-label="Richiesta da copiare" style="margin-top:8px">${esc(draft.prompt)}</textarea>`}<div class="act2" style="margin-top:10px">${tb('aiPaste','Incolla la risposta','p')}</div></div>`:''}`;
+const au=()=>{const b=$('au');if(!b)return;const had=b.contains(document.activeElement);b.innerHTML=auHtml();if(had)b.querySelector(rec?'[data-act=recStop]':'button')?.focus({preventScroll:true})};
+const clearDraft=()=>{draft.audio.forEach(a=>a.url&&URL.revokeObjectURL(a.url));draft={audio:[]};if(rec)rec.m.stop()};
+const openEntry=(id,o={})=>{clearDraft();draft.audio=(S.diary.find(x=>x.id===id)?.audio||[]).map(a=>({...a}));const dr=draft;show('entry',id,o);
+  dr.audio.forEach(a=>idb('readonly',s=>s.get(a.id)).then(b=>{if(draft!==dr)return;if(b){a.blob=b;a.url=URL.createObjectURL(b)}else a.lost=true}).catch(()=>{a.lost=true}).then(()=>{if(draft===dr)au()}))};
+const addAudio=(blob,name,secs=0)=>{
+  if(!blob.size)return toast('Audio vuoto: riprova.');
+  if(blob.size>3e8)return toast('Audio troppo grande: il massimo è 300 MB.');
+  if(draft.audio.length>=5)return toast('Massimo 5 audio per nota.');
+  draft.audio.push({id:uid(),name:name.slice(0,120),type:blob.type,size:blob.size,secs:Math.round(secs),blob,url:URL.createObjectURL(blob),fresh:true});draft.dirty=true;draft.armed=false;au()};
+const exts={'audio/mp4':'m4a','audio/x-m4a':'m4a','audio/m4a':'m4a','audio/aac':'aac','audio/mpeg':'mp3','audio/mp3':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/webm':'webm'};
+const mimeOf=f=>f.type.startsWith('audio/')?f.type.split(';')[0]:({m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/ogg'})[f.name.split('.').pop().toLowerCase()]||'';
+const fname=a=>/\.\w{2,4}$/.test(a.name)?a.name:a.name+'.'+(exts[a.type]||'m4a');
+const aiPrompt=()=>{const les=$('gk').value==='lezione',e=exam($('gx').value),t=$('gn').value.trim();
+  return`Studio ${S.profile.course||'musica'} in conservatorio. Ti allego ${les?'la registrazione di una lezione':'una nota vocale su una mia sessione di studio'}${e?` per l’esame "${e.name}"`:''}.
+${les?'Scrivi una sintesi dei punti salienti: correzioni e consigli dell’insegnante, indicazioni tecniche e musicali (con brano e battute, se citati) e compiti per la prossima volta. Usa frasi brevi, una per riga.':'Riformula quello che dico in una nota di diario chiara e scorrevole, in prima persona, in 3-5 frasi: cosa ho studiato, cosa ha funzionato, cosa no.'}
+Scrivi in italiano. Non aggiungere nulla che non sia nell’audio e segnala ciò che non si capisce.${t?`\nTieni conto anche dei miei appunti: ${t}`:''}
+Rispondi solo in questo formato, senza altro testo:
+NOTA: (la nota, al massimo 3500 caratteri)
+RIPARTI DA: (una sola frase breve su cosa fare per prima cosa la prossima volta)`};
+const splitNote=t=>{const m=t.replace(/\*\*|^#+ /gm,'').trim().match(/^(?:NOTA\s*:)?\s*([\s\S]*?)(?:\s*RIPARTI DA\s*:\s*([\s\S]*))?$/i);return[m[1].trim().slice(0,4000),(m[2]||'').trim().replace(/\s+/g,' ').slice(0,200)]};
+const tryShut=()=>{if(cur?.k==='entry'&&(rec||draft.dirty)&&!draft.armed){draft.armed=true;toast('Hai un audio non salvato. Tocca di nuovo per chiudere senza salvarlo.');return false}shut();return true};
+Object.assign(sheets,{
+  entry(id,o={}){const d=S.diary.find(x=>x.id===id)||{date:o.date||today(),kind:'sessione',examId:o.examId||'',text:'',next:''};
+    return title(id?'Nota del diario':'Com’è andata?')+`<form data-f="entry" data-id="${id||''}" novalidate><div class="f"><div id="au">${auHtml()}</div></div>
+    ${F('gn','Nota',`<textarea id="gn" maxlength="4000" style="min-height:130px" aria-describedby="gn-e" placeholder="Cosa ha funzionato, cosa no">${esc(d.text)}</textarea>`)}
+    ${I('gr','Da dove ripartire',d.next,'maxlength="200" autocomplete="off"')}
+    ${Sel('gx','Esame',d.examId,[['','Studio libero'],...S.exams.filter(e=>!e.passed||e.id===d.examId).map(e=>[e.id,e.name])])}
+    <div class="fs">${Sel('gk','Tipo',d.kind,[['sessione','Sessione'],['lezione','Lezione']])}${I('gd','Giorno',d.date,`type="date" max="${today()}"`)}</div>
+    ${foot('Salva nel diario',id?tb('delEntry','Elimina','',id):'')}</form>`},
+  plan(){if(!pl)return'';const{ds}=pl,lab=d=>cap(fmt(d,{weekday:'long',day:'numeric'}));
+    if(pl.out){const o=pl.out;return title('La tua settimana')+(o.length?`<p class="mute">${dur(sum(o,b=>b.minutes))} di studio. Dopo puoi spostare o modificare ogni sessione.</p>${ds.map(d=>{const l=o.filter(b=>b.date===d);return l.length?`<div class="sec"><h2>${lab(d)}</h2><ul>${l.map(b=>`<li class="row"><span class="go"><b>${esc(b.title)}</b><span>${dur(b.minutes)}${exam(b.examId)?.name===b.title?'':', '+esc(exam(b.examId)?.name||'')}</span></span></li>`).join('')}</ul></div>`:''}).join('')}<div class="act2">${btn('planOk','Aggiungi al piano','p')}${btn('planBack','Cambia')}</div>`
+      :`${empty('Non c’è spazio','Con questi tempi le giornate sono già piene.')}<div class="act2">${btn('planBack','Cambia i tempi','p')}</div>`)}
+    const c=planExams();
+    return title('Piano della settimana')+(c.length?`<p class="mute" style="margin-bottom:14px">Quanto puoi studiare? Tengo conto delle sessioni già in programma.</p><form data-f="plan" data-id="" novalidate>
+    ${ds.map((d,i)=>`<div class="pd"><label for="pa${i}">${lab(d)}</label><select id="pa${i}">${[...Array(17)].map((_,k)=>`<option value="${k*30}" ${k*30===pl.av[i]?'selected':''}>${k?dur(k*30):'Riposo'}</option>`).join('')}</select></div>`).join('')}
+    <div class="sec"><h2 style="margin-bottom:6px">Esami da preparare</h2><p class="mute small">Do più tempo a quelli vicini e con più CFA.</p>${c.map(e=>`<div class="f in" style="margin:0"><label><input type="checkbox" data-pe="${e.id}" ${pl.ids.includes(e.id)?'checked':''}><span>${esc(e.name)} <span class="mute small">${e.date?when(e.date):e.per?perName(e.per):'in preparazione'}</span></span></label></div>`).join('')}<p class="err" id="pe-e" style="color:var(--acc);font-size:14px"></p></div>${foot('Vedi la proposta')}</form>`
+      :empty('Quali esami prepari?','Indica giorno, mese o sessione di un esame, oppure segna "Lo sto preparando".','<a class="b p" href="#esami">Vai agli esami</a>'))}
+});
+const planExams=()=>S.exams.filter(e=>!e.passed&&(e.date?e.date>pl.ds[0]:e.per?!isLate(e):e.prep)).sort((a,b)=>ord(a).localeCompare(ord(b)));
 const redraw=()=>{if(!cur)return;const h=sheets[cur.k](...cur.a);if(!h)return shut();const y=$('dlg').scrollTop;keep($('sheet'),()=>$('sheet').innerHTML=h);$('dlg').scrollTop=y};
 const show=(k,...a)=>{const h=sheets[k](...a);if(!h)return;cur={k,a};$('sheet').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('dt').focus()};
 const shut=()=>{cur=null;if($('dlg').open)$('dlg').close()};
-$('dlg').addEventListener('close',()=>{cur=null;document.body.append($('toast'))});
-$('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlg')&&!document.activeElement?.matches('#sheet input,#sheet textarea'))shut()});
+$('dlg').addEventListener('cancel',e=>{if(cur?.k==='entry'&&(rec||draft.dirty)&&!draft.armed){e.preventDefault();tryShut()}});
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;clearDraft();cur=null;document.body.append($('toast'))});
+$('dlg').addEventListener('pointerdown',e=>{if(e.target===$('dlg')&&!document.activeElement?.matches('#sheet input,#sheet textarea'))tryShut()});
 
 /* Errori in linea: mostra il messaggio e porta il focus sul primo campo sbagliato */
 const check=errs=>{
@@ -439,27 +546,61 @@ const check=errs=>{
   if(bad.length)$(bad[0][0]).focus();return!bad.length};
 const strictInt=(v,a,b)=>/^\d+$/.test(v.trim())&&+v>=a&&+v<=b;
 
+const syncWhen=()=>{if($('ew'))$('edw').hidden=$('ew').value!=='giorno'};
+
 /* ========== Azioni ========== */
-const beginTimer=x=>{shut();commit(s=>s.timer={start:Date.now(),examId:x},'Timer avviato. Buono studio.',false)};
+const beginTimer=x=>{shut();commit(s=>s.timer={start:Date.now(),examId:x},nextOf(x)?'Timer avviato. Riparti da: '+nextOf(x):'Timer avviato. Buono studio.',false)};
 const themes=[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']];
 const own=s=>{s.example=false};
 let armed=false;
 const acts={
   bg(id){S.bg=id;save();paint();document.querySelectorAll('[data-act=bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))},
   theme(id){S.theme=id;save();paint();document.querySelectorAll('[data-act=theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))},
-  close:shut,undo(){const f=undoFn;undoFn=null;f?.()},settings(){armed=false;show('settings')},
+  close:tryShut,entry:id=>openEntry(id),allDiary(){allDiary=!allDiary;render()},
+  delEntry(id){shut();commit(s=>s.diary=s.diary.filter(d=>d.id!==id),'Nota eliminata')},
+  delAudio(id){const a=draft.audio.find(x=>x.id===id);if(a?.url)URL.revokeObjectURL(a.url);draft.audio=draft.audio.filter(x=>x.id!==id);draft.dirty=draft.audio.some(x=>x.fresh);au()},
+  attach(){$('af').click()},
+  async recStart(){
+    const no='Microfono non disponibile. Controlla il permesso del browser, oppure allega un audio.';
+    if(rec||draft.wait)return;if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast(no);
+    const dr=draft;dr.wait=true;let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{dr.wait=false;return toast(no)}
+    dr.wait=false;const off=()=>st.getTracks().forEach(t=>t.stop());if(draft!==dr||cur?.k!=='entry')return off();
+    try{
+      const type=['audio/mp4','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{...(type?{mimeType:type}:{}),audioBitsPerSecond:64000}),ch=[],me={m,start:Date.now()};
+      m.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+      m.onstop=()=>{const s=(Date.now()-me.start)/1e3;off();me.lock?.release?.().catch(()=>{});rec=null;if(draft===dr)addAudio(new Blob(ch,{type:(m.mimeType||type||'audio/mp4').split(';')[0]}),'Nota vocale del '+fmt(today()),s)};
+      st.getTracks()[0].onended=()=>{if(m.state!=='inactive')m.stop()};
+      m.start(1000);rec=me;au();navigator.wakeLock?.request('screen').then(l=>{if(rec===me)me.lock=l;else l.release()}).catch(()=>{});
+    }catch{off();rec=null;toast(no)}},
+  recStop(){if(rec&&rec.m.state!=='inactive')rec.m.stop()},
+  async ai(){
+    if(!aiOk())return toast(rec?'Tocca Fine, poi riprova.':'Prima registra o allega un audio.');
+    const dr=draft,fs=dr.audio.filter(a=>a.blob).map(a=>new File([a.blob],fname(a),{type:a.type}));if(!fs.length)return;
+    dr.prompt=aiPrompt();dr.msg='';let cp=Promise.resolve(false);try{cp=navigator.clipboard.writeText(dr.prompt).then(()=>true,()=>false)}catch{}
+    const down=()=>{fs.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)});dr.msg='Ho scaricato l’audio: allegalo alla chat della tua AI.'};
+    try{if(navigator.canShare?.({files:fs}))await navigator.share({files:fs});else down()}catch(e){if(e.name==='AbortError')dr.msg='Condivisione chiusa. Se non hai trovato la tua AI nell’elenco, riprova.';else down()}
+    dr.copied=await cp;dr.asked=true;if(draft===dr)au()},
+  async aiPaste(){
+    let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return toast('Incolla a mano la risposta nel campo Nota.')}
+    if(!$('gn'))return;if(!t)return toast('Non hai ancora copiato la risposta.');if(t===(draft.prompt||'').trim())return toast('Negli appunti c’è ancora la richiesta: copia la risposta dell’AI.');
+    const old=[$('gn').value,$('gr').value],[n,r]=splitNote(t);$('gn').value=n;if(r)$('gr').value=r;toast('Nota inserita. Rileggila prima di salvare.',()=>{if($('gn')){$('gn').value=old[0];$('gr').value=old[1]}toast('')})},
+  plan(){const t=today(),m=monday(day)<monday(t)?monday(t):monday(day),ds=[...Array(7)].map((_,i)=>addD(m,i)).filter(d=>d>=t),a=avail();pl={ds,av:ds.map(d=>a[(D(d).getDay()+6)%7]),ids:[],out:null};
+    const c=planExams(),near=c.filter(e=>e.prep||daysTo(e,ds[0])<=120);pl.ids=(near.length?near:c.slice(0,3)).map(e=>e.id);show('plan')},
+  planBack(){pl.out=null;show('plan')},
+  planOk(){const{ds,out}=pl;shut();day=ds[0];commit(s=>{s.blocks=s.blocks.filter(b=>b.done||!b.plan||!ds.includes(b.date));out.forEach(b=>s.blocks.push({id:uid(),done:false,plan:true,...b}))},'Piano aggiunto')},
+  undo(){const f=undoFn;undoFn=null;f?.()},settings(){armed=false;show('settings')},
   exam:id=>show('exam',id),newExam:()=>show('editExam',''),editExam:id=>show('editExam',id),outcome:id=>show('outcome',id),
   newBlock:d=>show('block','',d),block:id=>show('block',id),startPick:()=>show('pick'),start:beginTimer,
-  filter(id){filter=id;render()},day(id){day=id;render()},week(n){day=addD(day,+n);render()},
+  filter(id){filter=id;render()},allNext(){allNext=!allNext;render()},day(id){day=id;render()},week(n){day=addD(day,+n);render()},
   tick:id=>commit(s=>{const b=s.blocks.find(x=>x.id===id);if(b)b.done=!b.done}),
   topic:(id,el)=>commit(()=>{const x=exam(el.dataset.ex)?.program.find(x=>x.id===id);if(x)x.done=!x.done}),
   delTopic:(id,el)=>commit(()=>{const e=exam(el.dataset.ex);e.program=e.program.filter(x=>x.id!==id)},'Argomento eliminato'),
   unpass:id=>commit(()=>Object.assign(exam(id),{passed:false,grade:null,lode:false}),'Esito annullato'),
-  delExam(id){shut();commit(s=>{s.exams=s.exams.filter(e=>e.id!==id);s.blocks.forEach(b=>{if(b.examId===id)b.examId=''});if(s.timer?.examId===id)s.timer.examId=''},'Esame eliminato')},
+  delExam(id){shut();commit(s=>{s.exams=s.exams.filter(e=>e.id!==id);s.blocks.forEach(b=>{if(b.examId===id)b.examId=''});s.diary.forEach(d=>{if(d.examId===id)d.examId=''});if(s.timer?.examId===id)s.timer.examId=''},'Esame eliminato')},
   delBlock(id){shut();commit(s=>s.blocks=s.blocks.filter(b=>b.id!==id),'Sessione eliminata')},
   stop(){const m=Math.floor((Date.now()-S.timer.start)/6e4),x=S.timer.examId,d=iso(new Date(S.timer.start));
     if(m<1)return commit(s=>s.timer=null,'Meno di un minuto: sessione non registrata');
-    const k=Math.min(m,600);commit(s=>{s.timer=null;s.blocks.push({id:uid(),title:'Sessione con timer',examId:x,date:d,minutes:k,done:true})},m>600?'Timer molto lungo: registrate 10 ore. Puoi correggerle in Studio.':`Registrati ${dur(k)} di studio`)},
+    const k=Math.min(m,600);openEntry('',{examId:x,date:d});commit(s=>{s.timer=null;s.blocks.push({id:uid(),title:'Sessione con timer',examId:x,date:d,minutes:k,done:true})},m>600?'Timer molto lungo: registrate 10 ore. Puoi correggerle in Studio.':`Registrati ${dur(k)} di studio`)},
   async copy(){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Backup copiato. Incollalo in una nota sicura.')}catch{$('bk').value=t;$('bk').focus();$('bk').select();toast('Copia automatica non riuscita: copia il testo selezionato.')}},
   wipe(_,el){if(!armed){armed=true;el.textContent='Tocca ancora per confermare';return}armed=false;shut();commit(s=>{const p=s.profile;Object.assign(s,blank());if(p.name)s.profile.name=p.name},'Dati cancellati')},
   sample(){shut();commit(s=>Object.assign(s,sample()),'Esempi caricati al posto dei tuoi dati')}
@@ -472,11 +613,11 @@ document.addEventListener('submit',ev=>{
   ev.preventDefault();const{f,id}=ev.target.dataset,v=i=>$(i)?.value.trim()??'';
   const dateOk=i=>!$(i).validity.badInput&&(v(i)===''||isDate(v(i)));
   if(f==='exam'){
-    const e=exam(id),ps=e?.passed;
+    const e=exam(id),ps=e?.passed,w=ps?'':v('ew'),dd=ps||w==='giorno';
     const dup=S.exams.some(x=>x.id!==id&&x.name.toLowerCase()===v('en').toLowerCase());
-    if(!check([['en',v('en')&&!dup,dup?'Esiste già un esame con questo nome.':'Scrivi il nome dell’esame.'],['ec',strictInt(v('ec'),1,60),'Inserisci un numero intero tra 1 e 60.'],['ed',dateOk('ed')&&(!ps||v('ed')<=today()),ps?'Serve una data non futura.':'Inserisci una data valida.']]))return;
+    if(!check([['en',v('en')&&!dup,dup?'Esiste già un esame con questo nome.':'Scrivi il nome dell’esame.'],['ec',strictInt(v('ec'),1,60),'Inserisci un numero intero tra 1 e 60.'],['ed',!dd||(dateOk('ed')&&(ps?v('ed')<=today():v('ed')!=='')),ps?'Serve una data non futura.':'Scegli il giorno, oppure indica solo il mese o la sessione.']]))return;
     if(!e&&S.exams.length>=200)return toast('Hai raggiunto il limite di 200 esami.');
-    const o={name:v('en'),year:+v('ey'),cfa:+v('ec'),date:v('ed'),notes:v('eo')};if(!ps){o.type=v('et');o.prep=$('ep').checked}
+    const o={name:v('en'),year:+v('ey'),cfa:+v('ec'),date:dd?v('ed'):'',notes:v('eo')};if(!ps){o.per=isPer(w)?w:'';o.type=v('et');o.prep=$('ep').checked}
     if(e)cur={k:'exam',a:[id]};else{shut();filter='tutti';q=''}
     commit(s=>{own(s);if(e)Object.assign(exam(id),o);else s.exams.push({id:uid(),passed:false,grade:null,lode:false,program:[],...o})},e?'Esame aggiornato':'Esame aggiunto');
   }
@@ -485,7 +626,21 @@ document.addEventListener('submit',ev=>{
     const errs=[['od',dateOk('od')&&v('od')<=today(),'Serve una data non futura.']];
     if(vt){const ok=strictInt(g,18,30);errs.unshift(['og',ok,'Inserisci un voto intero tra 18 e 30.'],['ol',!ok||!l||+g===30,'La lode è possibile solo con 30.'])}
     if(!check(errs))return;const d=v('od');shut();
-    commit(s=>{own(s);Object.assign(exam(id),{passed:true,grade:vt?+g:null,lode:l,date:d})},'Esito registrato');
+    commit(s=>{own(s);Object.assign(exam(id),{passed:true,grade:vt?+g:null,lode:l,date:d,per:''})},'Esito registrato');
+  }
+  if(f==='entry'){
+    if(rec)return toast('Stai ancora registrando: tocca Fine, poi salva.');
+    const dr=draft;if(dr.saving)return;let n=v('gn'),r=v('gr');if(/RIPARTI DA\s*:/i.test(n)){const[a,b]=splitNote(n);n=a;r=r||b}
+    if(!check([['gn',n||r||dr.audio.length,'Scrivi qualcosa, registra o allega un audio.'],['gd',v('gd')&&dateOk('gd')&&v('gd')<=today(),'Serve una data non futura.']]))return;
+    const o={date:v('gd'),kind:v('gk'),examId:v('gx'),text:n,next:r,audio:dr.audio.map(({id,name,type,size,secs})=>({id,name,type,size,secs}))},nw=dr.audio.filter(a=>a.fresh);
+    dr.saving=true;(nw.length?idb('readwrite',s=>{nw.forEach(a=>s.put(a.blob,a.id))}):Promise.resolve()).then(()=>{
+      if(draft===dr)shut();commit(s=>{const d=s.diary.find(x=>x.id===id);if(d)Object.assign(d,o);else s.diary.push({id:uid(),...o})},id?'Nota aggiornata':'Nota salvata nel diario')
+    },()=>{dr.saving=false;toast('Non riesco a salvare l’audio: forse lo spazio del telefono è pieno.')});
+  }
+  if(f==='plan'){
+    pl.av=pl.ds.map((_,i)=>+v('pa'+i));pl.ids=[...document.querySelectorAll('[data-pe]:checked')].map(e=>e.dataset.pe);
+    if(!pl.ids.length||!sum(pl.av,x=>x)){$('pe-e').textContent=pl.ids.length?'Indica un po’ di tempo in almeno un giorno.':'Scegli almeno un esame.';return}
+    const a=avail().slice();pl.ds.forEach((d,i)=>a[(D(d).getDay()+6)%7]=pl.av[i]);S.avail=a;save();pl.out=makePlan(pl.ds,pl.av,pl.ids);show('plan');
   }
   if(f==='topic'){
     const t=v('tp'),e=exam(id);if(!check([['tp',t&&e.program.length<40,t?'Massimo 40 argomenti per esame.':'Scrivi un brano o un argomento.']]))return;
@@ -493,7 +648,7 @@ document.addEventListener('submit',ev=>{
   }
   if(f==='block'){
     if(!check([['bt',v('bt'),'Scrivi cosa vuoi studiare.'],['bd',v('bd')&&dateOk('bd'),'Scegli un giorno valido.'],['bm',strictInt(v('bm'),1,600),'Inserisci tra 1 e 600 minuti.']]))return;
-    const o={title:v('bt'),examId:v('bx'),date:v('bd'),minutes:+v('bm')};shut();if(view==='studio')day=o.date;
+    const o={title:v('bt'),examId:v('bx'),date:v('bd'),minutes:+v('bm'),plan:false};shut();if(view==='studio')day=o.date;
     commit(s=>{const b=s.blocks.find(x=>x.id===id);if(b)Object.assign(b,o);else s.blocks.push({id:uid(),done:false,...o})},id?'Sessione aggiornata':'Sessione aggiunta');
   }
   if(f==='pick')beginTimer(v('px'));
@@ -508,7 +663,8 @@ document.addEventListener('submit',ev=>{
     shut();commit(s=>Object.assign(s,n),'Backup ripristinato');
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='pl')$('pf').value=e.target.value==='Biennio'?120:180});
+document.addEventListener('change',e=>{if(e.target.id==='ew')syncWhen();
+  if(e.target.id==='af'){const f=e.target.files[0];if(f){const t=mimeOf(f);if(t){addAudio(new Blob([f],{type:t}),f.name);if($('gk')&&f.size>3e6)$('gk').value='lezione'}else toast('Questo file non è un audio riconosciuto.')}}if(e.target.id==='pl')$('pf').value=e.target.value==='Biennio'?120:180});
 
 /* ========== Avvio ========== */
 const route=()=>{const h=location.hash.slice(1);view=views[h]?h:'oggi';if(view==='studio')day=today();render()};
@@ -517,14 +673,14 @@ osDark.addEventListener?.('change',paint);
 const themeObs=new MutationObserver(()=>S&&paint());themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 addEventListener('hashchange',()=>{shut();route();scrollTo(0,0);$('main').focus({preventScroll:true})});
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{S=norm(JSON.parse(e.newValue));render();if(cur?.k==='exam')redraw()}catch{}});
-setInterval(()=>{clock();if(seen!==today()){seen=today();render()}},1000);
+setInterval(()=>{clock();if(rec){const s=(Date.now()-rec.start)/1e3,e=document.querySelector('[data-rec]');if(e)e.textContent=mmss(s);if(s>=900)acts.recStop()}if(seen!==today()){seen=today();render()}},1000);
 const hot=window.claude?.hot;
 const start=(d={})=>{
   S=load();if(mem&&d.S)try{S=norm(d.S)}catch{}
-  save();route();if(d.day&&isDate(d.day)&&view==='studio'){day=d.day;render()}
-  if(d.cur&&sheets[d.cur.k]){show(d.cur.k,...d.cur.a);(d.f||[]).forEach(([i,x])=>{const e=$(i);if(e)typeof x==='boolean'?e.checked=x:e.value=x})}
+  save();route();sweep();if(d.day&&isDate(d.day)&&view==='studio'){day=d.day;render()}
+  if(d.cur&&sheets[d.cur.k]){show(d.cur.k,...d.cur.a);(d.f||[]).forEach(([i,x])=>{const e=$(i);if(e)typeof x==='boolean'?e.checked=x:e.value=x});syncWhen()}
 };
-hot?.snapshot?.(()=>({S:mem?S:null,day,cur,f:cur?[...document.querySelectorAll('#sheet :is(input,select,textarea)')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]):[]}));
+hot?.snapshot?.(()=>({S:mem?S:null,day,cur,f:cur?[...document.querySelectorAll('#sheet :is(input:not([type=file]),select,textarea)[id]')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]):[]}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
